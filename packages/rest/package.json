@@ -1,0 +1,31 @@
+{
+	"name": "@smolcord/rest",
+	"version": "0.0.0",
+	"description": "Discord REST client",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"bun": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"src"
+	],
+	"engines": {
+		"node": ">=22.15.0"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Darker-Ink/smolcord.git",
+		"directory": "packages/rest"
+	},
+	"dependencies": {
+		"@smolcord/constants": "workspace:*",
+		"@smolcord/types": "workspace:*",
+		"@smolcord/runtime": "workspace:*"
+	}
+}

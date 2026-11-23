@@ -1,0 +1,28 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "src",
+		"outDir": "dist"
+	},
+	"include": ["src"],
+	"references": [
+		{
+			"path": "../constants"
+		},
+		{
+			"path": "../types"
+		},
+		{
+			"path": "../runtime"
+		},
+		{
+			"path": "../rest"
+		},
+		{
+			"path": "../gateway"
+		},
+		{
+			"path": "../cache"
+		}
+	]
+}

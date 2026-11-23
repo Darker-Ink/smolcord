@@ -1,4 +1,26 @@
 {
 	"files": [],
-	"references": []
+	"references": [
+		{
+			"path": "./packages/constants"
+		},
+		{
+			"path": "./packages/types"
+		},
+		{
+			"path": "./packages/runtime"
+		},
+		{
+			"path": "./packages/rest"
+		},
+		{
+			"path": "./packages/gateway"
+		},
+		{
+			"path": "./packages/cache"
+		},
+		{
+			"path": "./packages/smolcord"
+		}
+	]
 }
