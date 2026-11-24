@@ -1,6 +1,5 @@
-import { detectRuntime } from '@smolcord/runtime';
+import { detectRuntime, Emitter } from '@smolcord/runtime';
 import type { SendPayload } from './events.ts';
-import { Emitter } from './emitter.ts';
 import type { IdentifyLimiter } from './identify.ts';
 import { LocalIdentifyLimiter } from './identify.ts';
 import { fetchGatewayInfo, range, shardIdForGuild } from './info.ts';

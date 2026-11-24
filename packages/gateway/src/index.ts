@@ -1,6 +1,5 @@
 export * from './cluster.ts';
 export * from './coordinator.ts';
-export * from './emitter.ts';
 export type * from './events.ts';
 export * from './identify.ts';
 export * from './info.ts';

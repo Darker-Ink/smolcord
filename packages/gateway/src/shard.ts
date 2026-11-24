@@ -1,9 +1,8 @@
 import { APIVersion, GatewayCloseCodes, GatewayOpcodes } from '@smolcord/constants';
 import { decode, encode } from '@smolcord/etf';
-import { detectRuntime } from '@smolcord/runtime';
+import { detectRuntime, Emitter } from '@smolcord/runtime';
 import type { Compression, Decompressor, Runtime } from '@smolcord/runtime';
 import type { GatewayIdentifyData, GatewayReadyDispatchData } from 'discord-api-types/v10';
-import { Emitter } from './emitter.ts';
 import type { DispatchPayload, SendPayload } from './events.ts';
 import { LocalIdentifyLimiter } from './identify.ts';
 import type { IdentifyLimiter } from './identify.ts';
