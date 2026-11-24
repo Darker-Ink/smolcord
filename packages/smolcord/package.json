@@ -2,6 +2,7 @@
 	"name": "smolcord",
 	"version": "0.0.0",
 	"description": "A smol Discord library",
+	"license": "MIT",
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -16,7 +17,8 @@
 		"src"
 	],
 	"engines": {
-		"node": ">=22.15.0"
+		"node": ">=26",
+		"bun": ">=1.4"
 	},
 	"repository": {
 		"type": "git",
@@ -25,10 +27,11 @@
 	},
 	"dependencies": {
 		"@smolcord/constants": "workspace:*",
-		"@smolcord/types": "workspace:*",
+		"@smolcord/etf": "workspace:*",
 		"@smolcord/runtime": "workspace:*",
 		"@smolcord/rest": "workspace:*",
 		"@smolcord/gateway": "workspace:*",
-		"@smolcord/cache": "workspace:*"
+		"@smolcord/cache": "workspace:*",
+		"discord-api-types": "^0.38.60"
 	}
 }

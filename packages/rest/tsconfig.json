@@ -10,9 +10,6 @@
 			"path": "../constants"
 		},
 		{
-			"path": "../types"
-		},
-		{
 			"path": "../runtime"
 		}
 	]

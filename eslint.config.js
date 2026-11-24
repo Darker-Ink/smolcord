@@ -18,6 +18,13 @@ export default tseslint.config(
 		},
 		rules: {
 			'func-style': ['error', 'expression'],
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: 'PropertyDefinition > ArrowFunctionExpression',
+					message: 'Use a method instead of an arrow function class field.',
+				},
+			],
 			'prefer-arrow-callback': 'error',
 			'arrow-body-style': ['error', 'as-needed'],
 			'object-shorthand': 'error',

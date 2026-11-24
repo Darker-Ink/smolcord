@@ -10,7 +10,7 @@
 			"path": "../constants"
 		},
 		{
-			"path": "../types"
+			"path": "../etf"
 		},
 		{
 			"path": "../runtime"

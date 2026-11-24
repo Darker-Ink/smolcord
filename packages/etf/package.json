@@ -1,7 +1,8 @@
 {
-	"name": "@smolcord/types",
+	"name": "@smolcord/etf",
 	"version": "0.0.0",
-	"description": "Raw Discord API payload types",
+	"description": "Erlang External Term Format encoder and decoder for Discord",
+	"license": "MIT",
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -16,14 +17,12 @@
 		"src"
 	],
 	"engines": {
-		"node": ">=22.15.0"
+		"node": ">=26",
+		"bun": ">=1.4"
 	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/Darker-Ink/smolcord.git",
-		"directory": "packages/types"
-	},
-	"dependencies": {
-		"@smolcord/constants": "workspace:*"
+		"directory": "packages/etf"
 	}
 }

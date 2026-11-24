@@ -5,7 +5,7 @@
 			"path": "./packages/constants"
 		},
 		{
-			"path": "./packages/types"
+			"path": "./packages/etf"
 		},
 		{
 			"path": "./packages/runtime"
