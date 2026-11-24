@@ -15,17 +15,19 @@ const IDENTIFY_INTERVAL = 5_000;
  */
 export class LocalIdentifyLimiter implements IdentifyLimiter {
 	readonly maxConcurrency: number;
+	readonly interval: number;
 	#next = new Map<number, number>();
 
-	constructor(maxConcurrency = 1) {
+	constructor(maxConcurrency = 1, interval = IDENTIFY_INTERVAL) {
 		this.maxConcurrency = maxConcurrency;
+		this.interval = interval;
 	}
 
 	async acquire(shardId: number, signal?: AbortSignal): Promise<void> {
 		const key = shardId % this.maxConcurrency;
 		const now = Date.now();
 		const at = Math.max(now, this.#next.get(key) ?? 0);
-		this.#next.set(key, at + IDENTIFY_INTERVAL);
+		this.#next.set(key, at + this.interval);
 		if (at > now) await sleep(at - now, signal);
 	}
 }

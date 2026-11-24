@@ -1,5 +1,11 @@
+export * from './cluster.ts';
+export * from './coordinator.ts';
 export * from './emitter.ts';
 export type * from './events.ts';
 export * from './identify.ts';
+export * from './info.ts';
+export * from './manager.ts';
+export * from './session.ts';
 export * from './shard.ts';
+export * from './transport.ts';
 export * from './util.ts';

@@ -288,9 +288,14 @@ export class Shard extends Emitter<ShardEvents> {
 		this.#setStatus('identifying');
 		const ws = this.#ws;
 		this.#abort = new AbortController();
+		const { signal } = this.#abort;
 		try {
-			await this.#limiter.acquire(this.id, this.#abort.signal);
-		} catch {
+			await this.#limiter.acquire(this.id, signal);
+		} catch (error) {
+			if (!signal.aborted) {
+				this.emit('error', error, this);
+				this.#reconnect();
+			}
 			return;
 		} finally {
 			this.#abort = null;
