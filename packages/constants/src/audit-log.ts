@@ -1,0 +1,109 @@
+/**
+ * @see https://discord.com/developers/docs/resources/audit-log#audit-log-entry-object-audit-log-events
+ * @see https://docs.discord.food/resources/audit-log#audit-log-action-type
+ */
+export const AuditLogEvents = {
+	GUILD_UPDATE: 1,
+	CHANNEL_CREATE: 10,
+	CHANNEL_UPDATE: 11,
+	CHANNEL_DELETE: 12,
+	CHANNEL_OVERWRITE_CREATE: 13,
+	CHANNEL_OVERWRITE_UPDATE: 14,
+	CHANNEL_OVERWRITE_DELETE: 15,
+	/** Channels were reordered. */
+	CHANNEL_POSITION_UPDATE: 16,
+	MEMBER_KICK: 20,
+	MEMBER_PRUNE: 21,
+	MEMBER_BAN_ADD: 22,
+	MEMBER_BAN_REMOVE: 23,
+	MEMBER_UPDATE: 24,
+	/** Member was added or removed from a role. */
+	MEMBER_ROLE_UPDATE: 25,
+	/** Member was moved to a different voice channel. */
+	MEMBER_MOVE: 26,
+	/** Member was disconnected from a voice channel. */
+	MEMBER_DISCONNECT: 27,
+	BOT_ADD: 28,
+	ROLE_CREATE: 30,
+	ROLE_UPDATE: 31,
+	ROLE_DELETE: 32,
+	/** Roles were reordered. */
+	ROLE_POSITION_UPDATE: 33,
+	INVITE_CREATE: 40,
+	INVITE_UPDATE: 41,
+	INVITE_DELETE: 42,
+	WEBHOOK_CREATE: 50,
+	WEBHOOK_UPDATE: 51,
+	WEBHOOK_DELETE: 52,
+	EMOJI_CREATE: 60,
+	EMOJI_UPDATE: 61,
+	EMOJI_DELETE: 62,
+	MESSAGE_DELETE: 72,
+	MESSAGE_BULK_DELETE: 73,
+	MESSAGE_PIN: 74,
+	MESSAGE_UNPIN: 75,
+	/** App was added to server. */
+	INTEGRATION_CREATE: 80,
+	/** App was updated (as an example, its scopes were updated). */
+	INTEGRATION_UPDATE: 81,
+	/** App was removed from server. */
+	INTEGRATION_DELETE: 82,
+	STAGE_INSTANCE_CREATE: 83,
+	STAGE_INSTANCE_UPDATE: 84,
+	STAGE_INSTANCE_DELETE: 85,
+	STICKER_CREATE: 90,
+	STICKER_UPDATE: 91,
+	STICKER_DELETE: 92,
+	GUILD_SCHEDULED_EVENT_CREATE: 100,
+	GUILD_SCHEDULED_EVENT_UPDATE: 101,
+	/** Event was cancelled. */
+	GUILD_SCHEDULED_EVENT_DELETE: 102,
+	THREAD_CREATE: 110,
+	THREAD_UPDATE: 111,
+	THREAD_DELETE: 112,
+	APPLICATION_COMMAND_PERMISSION_UPDATE: 121,
+	SOUNDBOARD_SOUND_CREATE: 130,
+	SOUNDBOARD_SOUND_UPDATE: 131,
+	SOUNDBOARD_SOUND_DELETE: 132,
+	AUTO_MODERATION_RULE_CREATE: 140,
+	AUTO_MODERATION_RULE_UPDATE: 141,
+	AUTO_MODERATION_RULE_DELETE: 142,
+	AUTO_MODERATION_BLOCK_MESSAGE: 143,
+	AUTO_MODERATION_FLAG_TO_CHANNEL: 144,
+	/** Member was timed out by Auto Moderation. */
+	AUTO_MODERATION_USER_COMMUNICATION_DISABLED: 145,
+	AUTO_MODERATION_QUARANTINE_USER: 146,
+	CREATOR_MONETIZATION_REQUEST_CREATED: 150,
+	CREATOR_MONETIZATION_TERMS_ACCEPTED: 151,
+	ONBOARDING_PROMPT_CREATE: 163,
+	ONBOARDING_PROMPT_UPDATE: 164,
+	ONBOARDING_PROMPT_DELETE: 165,
+	ONBOARDING_CREATE: 166,
+	ONBOARDING_UPDATE: 167,
+	/** Undocumented. Message was featured in guild home. */
+	GUILD_HOME_FEATURE_ITEM: 171,
+	/** Undocumented. Message was removed from guild home. */
+	GUILD_HOME_REMOVE_ITEM: 172,
+	/** Guild Server Guide was created. */
+	HOME_SETTINGS_CREATE: 190,
+	/** Guild Server Guide was updated. */
+	HOME_SETTINGS_UPDATE: 191,
+	VOICE_CHANNEL_STATUS_CREATE: 192,
+	VOICE_CHANNEL_STATUS_DELETE: 193,
+	/** Undocumented. */
+	GUILD_SCHEDULED_EVENT_EXCEPTION_CREATE: 200,
+	/** Undocumented. */
+	GUILD_SCHEDULED_EVENT_EXCEPTION_UPDATE: 201,
+	/** Undocumented. */
+	GUILD_SCHEDULED_EVENT_EXCEPTION_DELETE: 202,
+	/** Undocumented. Member verification settings were updated. */
+	GUILD_MEMBER_VERIFICATION_UPDATE: 210,
+	/** Undocumented. Guild profile was updated. */
+	GUILD_PROFILE_UPDATE: 211,
+	/** Undocumented. `MANAGE_MESSAGES` was migrated to the new `PIN_MESSAGES` permission. */
+	GUILD_MIGRATE_PIN_PERMISSION: 212,
+	/** Undocumented. `MANAGE_MESSAGES`, `MANAGE_CHANNEL`, and `MANAGE_THREADS` were migrated to the new `BYPASS_SLOWMODE` permission. */
+	GUILD_MIGRATE_BYPASS_SLOWMODE_PERMISSION: 213,
+} as const;
+
+export type AuditLogEvent = (typeof AuditLogEvents)[keyof typeof AuditLogEvents];
