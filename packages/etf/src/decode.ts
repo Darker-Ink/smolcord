@@ -128,7 +128,9 @@ export const decode = (data: Uint8Array): unknown => {
 			case Tags.STRING: {
 				const length = view.getUint16(offset);
 				offset += 2;
-				return string(length);
+				const array = Array.from(data.subarray(offset, offset + length));
+				offset += length;
+				return array;
 			}
 			case Tags.SMALL_TUPLE:
 			case Tags.LARGE_TUPLE: {

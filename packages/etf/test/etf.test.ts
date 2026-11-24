@@ -39,6 +39,10 @@ describe('decode', () => {
 		}
 	});
 
+	test('string ext is a list of bytes', () => {
+		expect(decode(bytes(Tags.STRING, 0, 2, 0, 1))).toEqual([0, 1]);
+	});
+
 	test('rejects unknown tags', () => {
 		expect(() => decode(bytes(1))).toThrow();
 		expect(() => decode(new Uint8Array([1]))).toThrow();
