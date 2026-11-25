@@ -1,8 +1,15 @@
 import { Cache } from '@smolcord/cache';
 import type { CachedGuild, CacheOptions, Result } from '@smolcord/cache';
 import { ShardManager } from '@smolcord/gateway';
-import type { DispatchEvents, DispatchPayload, Shard, ShardManagerOptions } from '@smolcord/gateway';
-import { REST } from '@smolcord/rest';
+import type {
+	DispatchEvents,
+	DispatchPayload,
+	GuildMembersResult,
+	RequestGuildMembersOptions,
+	Shard,
+	ShardManagerOptions,
+} from '@smolcord/gateway';
+import { API, REST } from '@smolcord/rest';
 import type { RESTOptions } from '@smolcord/rest';
 import { Emitter } from '@smolcord/runtime';
 import type {
@@ -15,7 +22,9 @@ import type {
 	APISticker,
 	APIUser,
 	GatewayPresenceUpdate,
+	GatewayPresenceUpdateData,
 	GatewayReadyDispatchData,
+	GatewayVoiceStateUpdateData,
 } from 'discord-api-types/v10';
 
 /** What the cache hands back as the previous value for each event. */
@@ -52,6 +61,10 @@ export type ClientEvents<Async extends boolean = false> = {
 	/** All shards are ready. */
 	ready: [];
 	shardReady: [data: GatewayReadyDispatchData, shard: Shard];
+	/** Every guild from a shard's READY has arrived, or stopped arriving. */
+	shardGuildsReady: [shard: Shard];
+	/** Every shard has received its guilds, the cache is warm. */
+	guildsReady: [];
 	shardResumed: [shard: Shard];
 	debug: [message: string, shard: Shard];
 	error: [error: unknown, shard?: Shard];
@@ -61,27 +74,39 @@ export interface ClientOptions<Async extends boolean = false> extends ShardManag
 	rest?: REST | Omit<RESTOptions, 'token'>;
 	/** `false` disables caching. */
 	cache?: Cache<Async> | CacheOptions<Async> | false;
+	/** How long to wait for the next initial GUILD_CREATE before giving up on the rest. @default 15_000 */
+	guildsReadyTimeout?: number;
 }
 
 export class Client<Async extends boolean = false> extends Emitter<ClientEvents<Async>> {
+	#guildsReadyTimeout: number;
+	#pendingGuilds = new Map<Shard, { ids: Set<string>; timer: ReturnType<typeof setTimeout> | null }>();
+	#guildsReadyShards = new Set<Shard>();
+
 	readonly rest: REST;
+	readonly api: API;
 	readonly gateway: ShardManager;
 	readonly cache: Cache<Async> | null;
 
 	constructor(options: ClientOptions<Async>) {
 		super();
-		const { rest, cache, ...gateway } = options;
+		const { rest, cache, guildsReadyTimeout = 15_000, ...gateway } = options;
+		this.#guildsReadyTimeout = guildsReadyTimeout;
 		this.rest =
 			rest instanceof REST
 				? rest
 				: new REST({ ...rest, token: options.token, ...(options.runtime ? { runtime: options.runtime } : {}) });
+		this.api = new API(this.rest);
 		this.cache = cache === false ? null : cache instanceof Cache ? cache : new Cache<Async>(cache);
 		this.gateway = new ShardManager(gateway);
 
 		this.gateway.on('dispatch', (payload, shard) => {
 			this.#dispatch(payload, shard);
 		});
-		this.gateway.on('ready', (data, shard) => this.emit('shardReady', data, shard));
+		this.gateway.on('ready', (data, shard) => {
+			this.#trackGuilds(data, shard);
+			this.emit('shardReady', data, shard);
+		});
 		this.gateway.on('resumed', (shard) => this.emit('shardResumed', shard));
 		this.gateway.on('error', (error, shard) => this.emit('error', error, shard));
 		this.gateway.on('debug', (message, shard) => {
@@ -94,6 +119,18 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		this.emit('ready');
 	}
 
+	requestGuildMembers(options: RequestGuildMembersOptions, timeout?: number): Promise<GuildMembersResult> {
+		return this.gateway.requestGuildMembers(options, timeout);
+	}
+
+	updatePresence(data: GatewayPresenceUpdateData): void {
+		this.gateway.updatePresence(data);
+	}
+
+	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+		this.gateway.updateVoiceState(data);
+	}
+
 	/**
 	 * With `resumable` the sessions are saved to the gateway's session store.
 	 */
@@ -101,8 +138,40 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		return this.gateway.destroy(options);
 	}
 
+	#trackGuilds(data: GatewayReadyDispatchData, shard: Shard): void {
+		const old = this.#pendingGuilds.get(shard);
+		if (old?.timer) clearTimeout(old.timer);
+		this.#guildsReadyShards.delete(shard);
+		this.#pendingGuilds.set(shard, { ids: new Set(data.guilds.map((guild) => guild.id)), timer: null });
+		this.#guildArrived(shard, null);
+	}
+
+	#guildArrived(shard: Shard, guildId: string | null): void {
+		const pending = this.#pendingGuilds.get(shard);
+		if (!pending) return;
+		if (guildId !== null) pending.ids.delete(guildId);
+		if (pending.timer) clearTimeout(pending.timer);
+		if (pending.ids.size > 0) {
+			pending.timer = setTimeout(() => {
+				this.#shardGuildsReady(shard);
+			}, this.#guildsReadyTimeout);
+			return;
+		}
+		this.#shardGuildsReady(shard);
+	}
+
+	#shardGuildsReady(shard: Shard): void {
+		const pending = this.#pendingGuilds.get(shard);
+		if (pending?.timer) clearTimeout(pending.timer);
+		this.#pendingGuilds.delete(shard);
+		this.#guildsReadyShards.add(shard);
+		this.emit('shardGuildsReady', shard);
+		if (this.#guildsReadyShards.size === this.gateway.shards.size) this.emit('guildsReady');
+	}
+
 	#dispatch(payload: DispatchPayload, shard: Shard): void {
 		const previous = this.cache?.handle(payload);
+		if (payload.t === 'GUILD_CREATE' && this.#pendingGuilds.size > 0) this.#guildArrived(shard, payload.d.id);
 		if (this.listenerCount('dispatch') > 0) this.emit('dispatch', payload, shard);
 		(this.emit as (event: string, ...args: unknown[]) => boolean)(payload.t, payload.d, shard, previous);
 	}
