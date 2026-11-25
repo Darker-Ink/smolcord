@@ -2,10 +2,20 @@ import { APIVersion, GatewayCloseCodes, GatewayOpcodes } from '@smolcord/constan
 import { decode, encode } from '@smolcord/etf';
 import { detectRuntime, Emitter } from '@smolcord/runtime';
 import type { Compression, Decompressor, Runtime } from '@smolcord/runtime';
-import type { GatewayIdentifyData, GatewayReadyDispatchData } from 'discord-api-types/v10';
+import type {
+	APISoundboardSound,
+	GatewayChannelInfoDispatchData,
+	GatewayIdentifyData,
+	GatewayPresenceUpdateData,
+	GatewayReadyDispatchData,
+	GatewayRequestChannelInfoData,
+	GatewayVoiceStateUpdateData,
+} from 'discord-api-types/v10';
 import type { DispatchPayload, SendPayload } from '../events.ts';
 import { LocalIdentifyLimiter } from '../sharding/identify.ts';
 import type { IdentifyLimiter } from '../sharding/identify.ts';
+import { requestChannelInfo, requestGuildMembers, requestSoundboardSounds } from './requests.ts';
+import type { GuildMembersResult, RequestGuildMembersOptions } from './requests.ts';
 
 export type Encoding = 'json' | 'etf';
 
@@ -175,12 +185,37 @@ export class Shard extends Emitter<ShardEvents> {
 	 * Queues a payload, respecting the 120 per minute gateway send limit.
 	 */
 	send(payload: SendPayload): void {
-		if (this.#sendQueue.length > 0 || !this.#takeSend(SEND_RESERVED)) {
+		if (this.#status !== 'ready' || this.#sendQueue.length > 0 || !this.#takeSend(SEND_RESERVED)) {
 			this.#sendQueue.push(payload);
 			this.#scheduleFlush();
 			return;
 		}
 		this.#write(payload);
+	}
+
+	/**
+	 * Resolves once every member chunk has arrived.
+	 */
+	requestGuildMembers(options: RequestGuildMembersOptions, timeout?: number): Promise<GuildMembersResult> {
+		return requestGuildMembers(this, options, timeout);
+	}
+
+	requestSoundboardSounds(guildIds: string[], timeout?: number): Promise<Map<string, APISoundboardSound[]>> {
+		return requestSoundboardSounds(this, guildIds, timeout);
+	}
+
+	requestChannelInfo(data: GatewayRequestChannelInfoData, timeout?: number): Promise<GatewayChannelInfoDispatchData> {
+		return requestChannelInfo(this, data, timeout);
+	}
+
+	/** @see https://discord.com/developers/docs/events/gateway-events#update-presence */
+	updatePresence(data: GatewayPresenceUpdateData): void {
+		this.send({ op: GatewayOpcodes.PRESENCE_UPDATE, d: data });
+	}
+
+	/** @see https://discord.com/developers/docs/events/gateway-events#update-voice-state */
+	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+		this.send({ op: GatewayOpcodes.VOICE_STATE_UPDATE, d: data });
 	}
 
 	#open(): void {

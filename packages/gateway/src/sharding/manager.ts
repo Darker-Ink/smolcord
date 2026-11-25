@@ -1,9 +1,17 @@
 import { detectRuntime, Emitter } from '@smolcord/runtime';
+import type {
+	APISoundboardSound,
+	GatewayChannelInfoDispatchData,
+	GatewayPresenceUpdateData,
+	GatewayRequestChannelInfoData,
+	GatewayVoiceStateUpdateData,
+} from 'discord-api-types/v10';
 import type { SendPayload } from '../events.ts';
 import type { IdentifyLimiter } from './identify.ts';
 import { LocalIdentifyLimiter } from './identify.ts';
 import { fetchGatewayInfo, range, shardIdForGuild } from './info.ts';
 import type { SessionStore } from './session.ts';
+import type { GuildMembersResult, RequestGuildMembersOptions } from '../shard/requests.ts';
 import { Shard } from '../shard/shard.ts';
 import type { ShardEvents, ShardOptions } from '../shard/shard.ts';
 
@@ -70,8 +78,43 @@ export class ShardManager extends Emitter<ShardEvents> {
 		shard.send(payload);
 	}
 
-	shardFor(guildId: string): Shard | undefined {
-		return this.shards.get(shardIdForGuild(guildId, this.totalShards));
+	shardFor(guildId: string): Shard {
+		const shard = this.shards.get(shardIdForGuild(guildId, this.totalShards));
+		if (!shard) throw new Error(`Guild ${guildId} is not on a shard managed by this manager`);
+		return shard;
+	}
+
+	requestGuildMembers(options: RequestGuildMembersOptions, timeout?: number): Promise<GuildMembersResult> {
+		return this.shardFor(options.guild_id).requestGuildMembers(options, timeout);
+	}
+
+	async requestSoundboardSounds(guildIds: string[], timeout?: number): Promise<Map<string, APISoundboardSound[]>> {
+		const byShard = new Map<Shard, string[]>();
+		for (const id of guildIds) {
+			const shard = this.shardFor(id);
+			const ids = byShard.get(shard);
+			if (ids) ids.push(id);
+			else byShard.set(shard, [id]);
+		}
+		const results = await Promise.all(
+			[...byShard].map(([shard, ids]) => shard.requestSoundboardSounds(ids, timeout)),
+		);
+		return new Map(results.flatMap((result) => [...result]));
+	}
+
+	requestChannelInfo(data: GatewayRequestChannelInfoData, timeout?: number): Promise<GatewayChannelInfoDispatchData> {
+		return this.shardFor(data.guild_id).requestChannelInfo(data, timeout);
+	}
+
+	/**
+	 * Updates the presence on every shard.
+	 */
+	updatePresence(data: GatewayPresenceUpdateData): void {
+		for (const shard of this.shards.values()) shard.updatePresence(data);
+	}
+
+	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+		this.shardFor(data.guild_id).updateVoiceState(data);
 	}
 
 	async #spawn(id: number, url: string | undefined, identifyLimiter: IdentifyLimiter): Promise<void> {
