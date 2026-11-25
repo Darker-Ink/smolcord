@@ -4,3 +4,4 @@ export * from '@smolcord/constants';
 export * from '@smolcord/gateway';
 export * from '@smolcord/rest';
 export * from '@smolcord/runtime';
+export * from '@smolcord/util';

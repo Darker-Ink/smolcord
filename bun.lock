@@ -64,6 +64,15 @@
         "@smolcord/gateway": "workspace:*",
         "@smolcord/rest": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/util": "workspace:*",
+        "discord-api-types": "^0.38.60",
+      },
+    },
+    "packages/util": {
+      "name": "@smolcord/util",
+      "version": "0.0.0",
+      "dependencies": {
+        "@smolcord/constants": "workspace:*",
         "discord-api-types": "^0.38.60",
       },
     },
@@ -76,6 +85,7 @@
         "@smolcord/gateway": "workspace:*",
         "@smolcord/rest": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/util": "workspace:*",
         "discord-api-types": "^0.38.60",
         "smolcord": "workspace:*",
       },
@@ -131,6 +141,8 @@
     "@smolcord/runtime": ["@smolcord/runtime@workspace:packages/runtime"],
 
     "@smolcord/scripts": ["@smolcord/scripts@workspace:scripts"],
+
+    "@smolcord/util": ["@smolcord/util@workspace:packages/util"],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
