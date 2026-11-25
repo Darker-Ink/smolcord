@@ -14,6 +14,7 @@ import type {
 	RESTPostAPIInteractionFollowupJSONBody,
 	RESTPostAPIInteractionFollowupResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { FileRouteOptions, RouteOptions } from './resource.ts';
 
@@ -25,10 +26,10 @@ export class InteractionsAPI extends Resource {
 	createResponse(
 		interactionId: string,
 		interactionToken: string,
-		body: RESTPostAPIInteractionCallbackJSONBody,
-		query?: RESTPostAPIInteractionCallbackQuery,
+		body: Loose<RESTPostAPIInteractionCallbackJSONBody>,
+		query?: Loose<RESTPostAPIInteractionCallbackQuery>,
 		options?: FileRouteOptions,
-	): Promise<RESTPostAPIInteractionCallbackResult | RESTPostAPIInteractionCallbackWithResponseResult> {
+	): Promise<Loose<RESTPostAPIInteractionCallbackResult | RESTPostAPIInteractionCallbackWithResponseResult>> {
 		return this.rest.post(`/interactions/${interactionId}/${interactionToken}/callback`, {
 			...options,
 			body,
@@ -42,7 +43,7 @@ export class InteractionsAPI extends Resource {
 		applicationId: string,
 		interactionToken: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIInteractionOriginalResponseResult> {
+	): Promise<Loose<RESTGetAPIInteractionOriginalResponseResult>> {
 		return this.rest.get(`/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
 			...options,
 			auth: false,
@@ -53,9 +54,9 @@ export class InteractionsAPI extends Resource {
 	editOriginalResponse(
 		applicationId: string,
 		interactionToken: string,
-		body: RESTPatchAPIInteractionOriginalResponseJSONBody,
+		body: Loose<RESTPatchAPIInteractionOriginalResponseJSONBody>,
 		options?: FileRouteOptions,
-	): Promise<RESTPatchAPIInteractionOriginalResponseResult> {
+	): Promise<Loose<RESTPatchAPIInteractionOriginalResponseResult>> {
 		return this.rest.patch(`/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
 			...options,
 			body,
@@ -68,7 +69,7 @@ export class InteractionsAPI extends Resource {
 		applicationId: string,
 		interactionToken: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIInteractionOriginalResponseResult> {
+	): Promise<Loose<RESTDeleteAPIInteractionOriginalResponseResult>> {
 		return this.rest.delete(`/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
 			...options,
 			auth: false,
@@ -79,9 +80,9 @@ export class InteractionsAPI extends Resource {
 	createFollowup(
 		applicationId: string,
 		interactionToken: string,
-		body: RESTPostAPIInteractionFollowupJSONBody,
+		body: Loose<RESTPostAPIInteractionFollowupJSONBody>,
 		options?: FileRouteOptions,
-	): Promise<RESTPostAPIInteractionFollowupResult> {
+	): Promise<Loose<RESTPostAPIInteractionFollowupResult>> {
 		return this.rest.post(`/webhooks/${applicationId}/${interactionToken}`, { ...options, body, auth: false });
 	}
 
@@ -91,7 +92,7 @@ export class InteractionsAPI extends Resource {
 		interactionToken: string,
 		messageId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIInteractionFollowupResult> {
+	): Promise<Loose<RESTGetAPIInteractionFollowupResult>> {
 		return this.rest.get(`/webhooks/${applicationId}/${interactionToken}/messages/${messageId}`, {
 			...options,
 			auth: false,
@@ -103,9 +104,9 @@ export class InteractionsAPI extends Resource {
 		applicationId: string,
 		interactionToken: string,
 		messageId: string,
-		body: RESTPatchAPIInteractionFollowupJSONBody,
+		body: Loose<RESTPatchAPIInteractionFollowupJSONBody>,
 		options?: FileRouteOptions,
-	): Promise<RESTPatchAPIInteractionFollowupResult> {
+	): Promise<Loose<RESTPatchAPIInteractionFollowupResult>> {
 		return this.rest.patch(`/webhooks/${applicationId}/${interactionToken}/messages/${messageId}`, {
 			...options,
 			body,
@@ -119,7 +120,7 @@ export class InteractionsAPI extends Resource {
 		interactionToken: string,
 		messageId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIInteractionFollowupResult> {
+	): Promise<Loose<RESTDeleteAPIInteractionFollowupResult>> {
 		return this.rest.delete(`/webhooks/${applicationId}/${interactionToken}/messages/${messageId}`, {
 			...options,
 			auth: false,

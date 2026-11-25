@@ -98,6 +98,31 @@ describe('requests', () => {
 		expect(result).toEqual({ type: 'multipart/form-data', hasPayload: true, hasFile: true });
 	});
 
+	test('returns binary bodies as an ArrayBuffer', async () => {
+		handlers.set('GET /guilds/7/widget.png', (_req, res) =>
+			res.writeHead(200, { 'content-type': 'image/png' }).end(Buffer.from([137, 80, 78, 71])),
+		);
+		const image = await rest.get<ArrayBuffer>('/guilds/7/widget.png');
+		expect(image).toBeInstanceOf(ArrayBuffer);
+		expect([...new Uint8Array(image)]).toEqual([137, 80, 78, 71]);
+	});
+
+	test('sends plain form fields and custom file keys', async () => {
+		handlers.set('POST /guilds/8/stickers', (_req, res, body) =>
+			json(res, 200, {
+				name: body.includes('name="name"'),
+				file: body.includes('name="file"'),
+				payload: body.includes('payload_json'),
+			}),
+		);
+		const result = await rest.post('/guilds/8/stickers', {
+			body: { name: 'a' },
+			files: [{ name: 'a.png', data: 'x', key: 'file' }],
+			form: true,
+		});
+		expect(result).toEqual({ name: true, file: true, payload: false });
+	});
+
 	test('retries 5xx', async () => {
 		let calls = 0;
 		handlers.set('GET /channels/4', (_req, res) =>

@@ -15,42 +15,45 @@ import type {
 	GatewayPresenceUpdate,
 } from 'discord-api-types/v10';
 import { handlers as defaultHandlers } from './handlers/index.ts';
+import type { Loose } from '@smolcord/runtime';
 import type { Handler } from './handlers/types.ts';
 import { MemoryScopedStore, MemoryStore } from './stores/memory.ts';
 import type { MemoryScopedStoreOptions } from './stores/memory.ts';
 import type { ScopedStore, Store } from './stores/types.ts';
 
 /** A guild with its arrays moved into their own stores. */
-export type CachedGuild = Omit<
-	GatewayGuildCreateDispatchData,
-	| 'channels'
-	| 'threads'
-	| 'members'
-	| 'roles'
-	| 'emojis'
-	| 'stickers'
-	| 'voice_states'
-	| 'presences'
-	| 'stage_instances'
-	| 'guild_scheduled_events'
-	| 'soundboard_sounds'
-> &
-	Partial<Pick<APIGuild, 'roles' | 'emojis' | 'stickers'>>;
+export type CachedGuild = Loose<
+	Omit<
+		GatewayGuildCreateDispatchData,
+		| 'channels'
+		| 'threads'
+		| 'members'
+		| 'roles'
+		| 'emojis'
+		| 'stickers'
+		| 'voice_states'
+		| 'presences'
+		| 'stage_instances'
+		| 'guild_scheduled_events'
+		| 'soundboard_sounds'
+	> &
+		Partial<Pick<APIGuild, 'roles' | 'emojis' | 'stickers'>>
+>;
 
 export interface Resources {
 	guilds: CachedGuild;
-	users: APIUser;
-	channels: APIChannel;
-	roles: APIRole;
-	members: APIGuildMember;
-	emojis: APIEmoji;
-	stickers: APISticker;
-	voiceStates: APIBaseVoiceState;
-	presences: GatewayPresenceUpdate;
-	stageInstances: APIStageInstance;
-	scheduledEvents: APIGuildScheduledEvent;
-	soundboardSounds: APISoundboardSound;
-	messages: APIMessage;
+	users: Loose<APIUser>;
+	channels: Loose<APIChannel>;
+	roles: Loose<APIRole>;
+	members: Loose<APIGuildMember>;
+	emojis: Loose<APIEmoji>;
+	stickers: Loose<APISticker>;
+	voiceStates: Loose<APIBaseVoiceState>;
+	presences: Loose<GatewayPresenceUpdate>;
+	stageInstances: Loose<APIStageInstance>;
+	scheduledEvents: Loose<APIGuildScheduledEvent>;
+	soundboardSounds: Loose<APISoundboardSound>;
+	messages: Loose<APIMessage>;
 }
 
 type TopLevel = 'guilds' | 'users';
@@ -94,18 +97,18 @@ export interface DispatchLike {
  */
 export class Cache<Async extends boolean = false> {
 	readonly guilds: Store<CachedGuild, Async> | null;
-	readonly users: Store<APIUser, Async> | null;
-	readonly channels: ScopedStore<APIChannel, Async> | null;
-	readonly roles: ScopedStore<APIRole, Async> | null;
-	readonly members: ScopedStore<APIGuildMember, Async> | null;
-	readonly emojis: ScopedStore<APIEmoji, Async> | null;
-	readonly stickers: ScopedStore<APISticker, Async> | null;
-	readonly voiceStates: ScopedStore<APIBaseVoiceState, Async> | null;
-	readonly presences: ScopedStore<GatewayPresenceUpdate, Async> | null;
-	readonly stageInstances: ScopedStore<APIStageInstance, Async> | null;
-	readonly scheduledEvents: ScopedStore<APIGuildScheduledEvent, Async> | null;
-	readonly soundboardSounds: ScopedStore<APISoundboardSound, Async> | null;
-	readonly messages: ScopedStore<APIMessage, Async> | null;
+	readonly users: Store<Loose<APIUser>, Async> | null;
+	readonly channels: ScopedStore<Loose<APIChannel>, Async> | null;
+	readonly roles: ScopedStore<Loose<APIRole>, Async> | null;
+	readonly members: ScopedStore<Loose<APIGuildMember>, Async> | null;
+	readonly emojis: ScopedStore<Loose<APIEmoji>, Async> | null;
+	readonly stickers: ScopedStore<Loose<APISticker>, Async> | null;
+	readonly voiceStates: ScopedStore<Loose<APIBaseVoiceState>, Async> | null;
+	readonly presences: ScopedStore<Loose<GatewayPresenceUpdate>, Async> | null;
+	readonly stageInstances: ScopedStore<Loose<APIStageInstance>, Async> | null;
+	readonly scheduledEvents: ScopedStore<Loose<APIGuildScheduledEvent>, Async> | null;
+	readonly soundboardSounds: ScopedStore<Loose<APISoundboardSound>, Async> | null;
+	readonly messages: ScopedStore<Loose<APIMessage>, Async> | null;
 	/** Dispatch handlers by event name. Add or replace entries to change what gets cached. */
 	readonly handlers: Record<string, Handler | undefined> = { ...defaultHandlers };
 

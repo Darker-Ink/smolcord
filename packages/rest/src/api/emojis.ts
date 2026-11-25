@@ -14,6 +14,7 @@ import type {
 	RESTPostAPIGuildEmojiJSONBody,
 	RESTPostAPIGuildEmojiResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -22,21 +23,21 @@ import type { RouteOptions } from './resource.ts';
  */
 export class EmojisAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/emoji#list-guild-emojis */
-	listGuild(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildEmojisResult> {
+	listGuild(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildEmojisResult>> {
 		return this.rest.get(`/guilds/${guildId}/emojis`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/emoji#get-guild-emoji */
-	getGuild(guildId: string, emojiId: string, options?: RouteOptions): Promise<RESTGetAPIGuildEmojiResult> {
+	getGuild(guildId: string, emojiId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildEmojiResult>> {
 		return this.rest.get(`/guilds/${guildId}/emojis/${emojiId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/emoji#create-guild-emoji */
 	createGuild(
 		guildId: string,
-		body: RESTPostAPIGuildEmojiJSONBody,
+		body: Loose<RESTPostAPIGuildEmojiJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildEmojiResult> {
+	): Promise<Loose<RESTPostAPIGuildEmojiResult>> {
 		return this.rest.post(`/guilds/${guildId}/emojis`, { ...options, body });
 	}
 
@@ -44,19 +45,23 @@ export class EmojisAPI extends Resource {
 	editGuild(
 		guildId: string,
 		emojiId: string,
-		body: RESTPatchAPIGuildEmojiJSONBody,
+		body: Loose<RESTPatchAPIGuildEmojiJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildEmojiResult> {
+	): Promise<Loose<RESTPatchAPIGuildEmojiResult>> {
 		return this.rest.patch(`/guilds/${guildId}/emojis/${emojiId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/emoji#delete-guild-emoji */
-	deleteGuild(guildId: string, emojiId: string, options?: RouteOptions): Promise<RESTDeleteAPIGuildEmojiResult> {
+	deleteGuild(
+		guildId: string,
+		emojiId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTDeleteAPIGuildEmojiResult>> {
 		return this.rest.delete(`/guilds/${guildId}/emojis/${emojiId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/emoji#list-application-emojis */
-	listApplication(applicationId: string, options?: RouteOptions): Promise<RESTGetAPIApplicationEmojisResult> {
+	listApplication(applicationId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIApplicationEmojisResult>> {
 		return this.rest.get(`/applications/${applicationId}/emojis`, options);
 	}
 
@@ -65,16 +70,16 @@ export class EmojisAPI extends Resource {
 		applicationId: string,
 		emojiId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationEmojiResult> {
+	): Promise<Loose<RESTGetAPIApplicationEmojiResult>> {
 		return this.rest.get(`/applications/${applicationId}/emojis/${emojiId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/emoji#create-application-emoji */
 	createApplication(
 		applicationId: string,
-		body: RESTPostAPIApplicationEmojiJSONBody,
+		body: Loose<RESTPostAPIApplicationEmojiJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIApplicationEmojiResult> {
+	): Promise<Loose<RESTPostAPIApplicationEmojiResult>> {
 		return this.rest.post(`/applications/${applicationId}/emojis`, { ...options, body });
 	}
 
@@ -82,9 +87,9 @@ export class EmojisAPI extends Resource {
 	editApplication(
 		applicationId: string,
 		emojiId: string,
-		body: RESTPatchAPIApplicationEmojiJSONBody,
+		body: Loose<RESTPatchAPIApplicationEmojiJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIApplicationEmojiResult> {
+	): Promise<Loose<RESTPatchAPIApplicationEmojiResult>> {
 		return this.rest.patch(`/applications/${applicationId}/emojis/${emojiId}`, { ...options, body });
 	}
 
@@ -93,7 +98,7 @@ export class EmojisAPI extends Resource {
 		applicationId: string,
 		emojiId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIApplicationEmojiResult> {
+	): Promise<Loose<RESTDeleteAPIApplicationEmojiResult>> {
 		return this.rest.delete(`/applications/${applicationId}/emojis/${emojiId}`, options);
 	}
 }

@@ -12,6 +12,7 @@ import type {
 	RESTPostAPIApplicationIdentityDeleteJSONBody,
 	RESTPostAPIApplicationIdentityDeleteResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -21,15 +22,15 @@ import type { RouteOptions } from './resource.ts';
  */
 export class ApplicationsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/application#get-current-application */
-	getCurrent(options?: RouteOptions): Promise<RESTGetCurrentApplicationResult> {
+	getCurrent(options?: RouteOptions): Promise<Loose<RESTGetCurrentApplicationResult>> {
 		return this.rest.get('/applications/@me', options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/application#edit-current-application */
 	editCurrent(
-		body: RESTPatchCurrentApplicationJSONBody,
+		body: Loose<RESTPatchCurrentApplicationJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchCurrentApplicationResult> {
+	): Promise<Loose<RESTPatchCurrentApplicationResult>> {
 		return this.rest.patch('/applications/@me', { ...options, body });
 	}
 
@@ -38,7 +39,7 @@ export class ApplicationsAPI extends Resource {
 		applicationId: string,
 		instanceId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationActivityInstanceResult> {
+	): Promise<Loose<RESTGetAPIApplicationActivityInstanceResult>> {
 		return this.rest.get(`/applications/${applicationId}/activity-instances/${instanceId}`, options);
 	}
 
@@ -47,9 +48,9 @@ export class ApplicationsAPI extends Resource {
 		applicationId: string,
 		userId: string,
 		providerIssuedUserId: string,
-		body: RESTPatchAPIApplicationIdentityProfileJSONBody,
+		body: Loose<RESTPatchAPIApplicationIdentityProfileJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIApplicationIdentityProfileResult> {
+	): Promise<Loose<RESTPatchAPIApplicationIdentityProfileResult>> {
 		return this.rest.patch(
 			`/applications/${applicationId}/users/${userId}/identities/${encodeURIComponent(providerIssuedUserId)}/profile`,
 			{ ...options, body },
@@ -62,7 +63,7 @@ export class ApplicationsAPI extends Resource {
 		userId: string,
 		providerIssuedUserId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationIdentityProfileResult> {
+	): Promise<Loose<RESTGetAPIApplicationIdentityProfileResult>> {
 		return this.rest.get(
 			`/applications/${applicationId}/users/${userId}/identities/${encodeURIComponent(providerIssuedUserId)}/profile`,
 			options,
@@ -74,7 +75,7 @@ export class ApplicationsAPI extends Resource {
 		userId: string,
 		applicationId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIUserApplicationIdentitiesResult> {
+	): Promise<Loose<RESTGetAPIUserApplicationIdentitiesResult>> {
 		return this.rest.get(`/users/${userId}/application-identities/${applicationId}`, options);
 	}
 
@@ -83,9 +84,9 @@ export class ApplicationsAPI extends Resource {
 		applicationId: string,
 		providerType: string,
 		providerIssuedUserId: string,
-		query?: RESTGetAPIApplicationIdentitiesQuery,
+		query?: Loose<RESTGetAPIApplicationIdentitiesQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationIdentitiesResult> {
+	): Promise<Loose<RESTGetAPIApplicationIdentitiesResult>> {
 		return this.rest.get(
 			`/applications/${applicationId}/application-identities/${encodeURIComponent(providerType)}/${encodeURIComponent(providerIssuedUserId)}`,
 			{ ...options, query },
@@ -98,9 +99,9 @@ export class ApplicationsAPI extends Resource {
 		applicationId: string,
 		providerType: string,
 		providerIssuedUserId: string,
-		body?: RESTPostAPIApplicationIdentityDeleteJSONBody,
+		body?: Loose<RESTPostAPIApplicationIdentityDeleteJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIApplicationIdentityDeleteResult> {
+	): Promise<Loose<RESTPostAPIApplicationIdentityDeleteResult>> {
 		return this.rest.post(
 			`/users/${userId}/application-identities/${applicationId}/${encodeURIComponent(providerType)}/${encodeURIComponent(providerIssuedUserId)}/delete`,
 			{ ...options, body },

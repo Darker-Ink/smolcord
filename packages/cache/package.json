@@ -26,6 +26,7 @@
 		"directory": "packages/cache"
 	},
 	"dependencies": {
-		"discord-api-types": "^0.38.60"
+		"discord-api-types": "^0.38.60",
+		"@smolcord/runtime": "workspace:*"
 	}
 }

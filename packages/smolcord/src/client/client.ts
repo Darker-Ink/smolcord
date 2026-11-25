@@ -12,6 +12,7 @@ import type {
 import { API, REST } from '@smolcord/rest';
 import type { RESTOptions } from '@smolcord/rest';
 import { Emitter } from '@smolcord/runtime';
+import type { Loose } from '@smolcord/runtime';
 import type {
 	APIBaseVoiceState,
 	APIChannel,
@@ -29,24 +30,24 @@ import type {
 
 /** What the cache hands back as the previous value for each event. */
 export interface PreviousValues {
-	USER_UPDATE: APIUser;
+	USER_UPDATE: Loose<APIUser>;
 	GUILD_UPDATE: CachedGuild;
 	GUILD_DELETE: CachedGuild;
-	GUILD_ROLE_UPDATE: APIRole;
-	GUILD_ROLE_DELETE: APIRole;
-	CHANNEL_UPDATE: APIChannel;
-	CHANNEL_DELETE: APIChannel;
-	CHANNEL_PINS_UPDATE: APIChannel;
-	THREAD_UPDATE: APIChannel;
-	THREAD_DELETE: APIChannel;
-	GUILD_MEMBER_UPDATE: APIGuildMember;
-	GUILD_MEMBER_REMOVE: APIGuildMember;
-	GUILD_EMOJIS_UPDATE: APIEmoji[];
-	GUILD_STICKERS_UPDATE: APISticker[];
-	VOICE_STATE_UPDATE: APIBaseVoiceState;
-	PRESENCE_UPDATE: GatewayPresenceUpdate;
-	MESSAGE_UPDATE: APIMessage;
-	MESSAGE_DELETE: APIMessage;
+	GUILD_ROLE_UPDATE: Loose<APIRole>;
+	GUILD_ROLE_DELETE: Loose<APIRole>;
+	CHANNEL_UPDATE: Loose<APIChannel>;
+	CHANNEL_DELETE: Loose<APIChannel>;
+	CHANNEL_PINS_UPDATE: Loose<APIChannel>;
+	THREAD_UPDATE: Loose<APIChannel>;
+	THREAD_DELETE: Loose<APIChannel>;
+	GUILD_MEMBER_UPDATE: Loose<APIGuildMember>;
+	GUILD_MEMBER_REMOVE: Loose<APIGuildMember>;
+	GUILD_EMOJIS_UPDATE: Loose<APIEmoji>[];
+	GUILD_STICKERS_UPDATE: Loose<APISticker>[];
+	VOICE_STATE_UPDATE: Loose<APIBaseVoiceState>;
+	PRESENCE_UPDATE: Loose<GatewayPresenceUpdate>;
+	MESSAGE_UPDATE: Loose<APIMessage>;
+	MESSAGE_DELETE: Loose<APIMessage>;
 }
 
 type Previous<K, Async extends boolean> = K extends keyof PreviousValues
@@ -60,7 +61,7 @@ export type ClientEvents<Async extends boolean = false> = {
 	dispatch: [payload: DispatchPayload, shard: Shard];
 	/** All shards are ready. */
 	ready: [];
-	shardReady: [data: GatewayReadyDispatchData, shard: Shard];
+	shardReady: [data: Loose<GatewayReadyDispatchData>, shard: Shard];
 	/** Every guild from a shard's READY has arrived, or stopped arriving. */
 	shardGuildsReady: [shard: Shard];
 	/** Every shard has received its guilds, the cache is warm. */
@@ -123,11 +124,11 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		return this.gateway.requestGuildMembers(options, timeout);
 	}
 
-	updatePresence(data: GatewayPresenceUpdateData): void {
+	updatePresence(data: Loose<GatewayPresenceUpdateData>): void {
 		this.gateway.updatePresence(data);
 	}
 
-	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+	updateVoiceState(data: Loose<GatewayVoiceStateUpdateData>): void {
 		this.gateway.updateVoiceState(data);
 	}
 
@@ -138,7 +139,7 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		return this.gateway.destroy(options);
 	}
 
-	#trackGuilds(data: GatewayReadyDispatchData, shard: Shard): void {
+	#trackGuilds(data: Loose<GatewayReadyDispatchData>, shard: Shard): void {
 		const old = this.#pendingGuilds.get(shard);
 		if (old?.timer) clearTimeout(old.timer);
 		this.#guildsReadyShards.delete(shard);

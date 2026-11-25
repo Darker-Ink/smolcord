@@ -1,4 +1,5 @@
 import { detectRuntime, Emitter } from '@smolcord/runtime';
+import type { Loose } from '@smolcord/runtime';
 import type {
 	APISoundboardSound,
 	GatewayChannelInfoDispatchData,
@@ -88,7 +89,10 @@ export class ShardManager extends Emitter<ShardEvents> {
 		return this.shardFor(options.guild_id).requestGuildMembers(options, timeout);
 	}
 
-	async requestSoundboardSounds(guildIds: string[], timeout?: number): Promise<Map<string, APISoundboardSound[]>> {
+	async requestSoundboardSounds(
+		guildIds: string[],
+		timeout?: number,
+	): Promise<Map<string, Loose<APISoundboardSound>[]>> {
 		const byShard = new Map<Shard, string[]>();
 		for (const id of guildIds) {
 			const shard = this.shardFor(id);
@@ -102,18 +106,21 @@ export class ShardManager extends Emitter<ShardEvents> {
 		return new Map(results.flatMap((result) => [...result]));
 	}
 
-	requestChannelInfo(data: GatewayRequestChannelInfoData, timeout?: number): Promise<GatewayChannelInfoDispatchData> {
+	requestChannelInfo(
+		data: Loose<GatewayRequestChannelInfoData>,
+		timeout?: number,
+	): Promise<Loose<GatewayChannelInfoDispatchData>> {
 		return this.shardFor(data.guild_id).requestChannelInfo(data, timeout);
 	}
 
 	/**
 	 * Updates the presence on every shard.
 	 */
-	updatePresence(data: GatewayPresenceUpdateData): void {
+	updatePresence(data: Loose<GatewayPresenceUpdateData>): void {
 		for (const shard of this.shards.values()) shard.updatePresence(data);
 	}
 
-	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+	updateVoiceState(data: Loose<GatewayVoiceStateUpdateData>): void {
 		this.shardFor(data.guild_id).updateVoiceState(data);
 	}
 

@@ -11,6 +11,7 @@ import type {
 	RESTPostAPIGuildScheduledEventJSONBody,
 	RESTPostAPIGuildScheduledEventResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -21,18 +22,18 @@ export class ScheduledEventsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/guild-scheduled-event#list-scheduled-events-for-guild */
 	list(
 		guildId: string,
-		query?: RESTGetAPIGuildScheduledEventsQuery,
+		query?: Loose<RESTGetAPIGuildScheduledEventsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildScheduledEventsResult> {
+	): Promise<Loose<RESTGetAPIGuildScheduledEventsResult>> {
 		return this.rest.get(`/guilds/${guildId}/scheduled-events`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild-scheduled-event#create-guild-scheduled-event */
 	create(
 		guildId: string,
-		body: RESTPostAPIGuildScheduledEventJSONBody,
+		body: Loose<RESTPostAPIGuildScheduledEventJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildScheduledEventResult> {
+	): Promise<Loose<RESTPostAPIGuildScheduledEventResult>> {
 		return this.rest.post(`/guilds/${guildId}/scheduled-events`, { ...options, body });
 	}
 
@@ -40,9 +41,9 @@ export class ScheduledEventsAPI extends Resource {
 	get(
 		guildId: string,
 		eventId: string,
-		query?: RESTGetAPIGuildScheduledEventQuery,
+		query?: Loose<RESTGetAPIGuildScheduledEventQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildScheduledEventResult> {
+	): Promise<Loose<RESTGetAPIGuildScheduledEventResult>> {
 		return this.rest.get(`/guilds/${guildId}/scheduled-events/${eventId}`, { ...options, query });
 	}
 
@@ -50,14 +51,18 @@ export class ScheduledEventsAPI extends Resource {
 	edit(
 		guildId: string,
 		eventId: string,
-		body: RESTPatchAPIGuildScheduledEventJSONBody,
+		body: Loose<RESTPatchAPIGuildScheduledEventJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildScheduledEventResult> {
+	): Promise<Loose<RESTPatchAPIGuildScheduledEventResult>> {
 		return this.rest.patch(`/guilds/${guildId}/scheduled-events/${eventId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild-scheduled-event#delete-guild-scheduled-event */
-	delete(guildId: string, eventId: string, options?: RouteOptions): Promise<RESTDeleteAPIGuildScheduledEventResult> {
+	delete(
+		guildId: string,
+		eventId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTDeleteAPIGuildScheduledEventResult>> {
 		return this.rest.delete(`/guilds/${guildId}/scheduled-events/${eventId}`, options);
 	}
 
@@ -65,9 +70,9 @@ export class ScheduledEventsAPI extends Resource {
 	getUsers(
 		guildId: string,
 		eventId: string,
-		query?: RESTGetAPIGuildScheduledEventUsersQuery,
+		query?: Loose<RESTGetAPIGuildScheduledEventUsersQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildScheduledEventUsersResult> {
+	): Promise<Loose<RESTGetAPIGuildScheduledEventUsersResult>> {
 		return this.rest.get(`/guilds/${guildId}/scheduled-events/${eventId}/users`, { ...options, query });
 	}
 }

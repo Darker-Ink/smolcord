@@ -3,6 +3,7 @@ import type {
 	RESTPutAPIApplicationRoleConnectionMetadataJSONBody,
 	RESTPutAPIApplicationRoleConnectionMetadataResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -14,16 +15,16 @@ export class RoleConnectionsAPI extends Resource {
 	getMetadataRecords(
 		applicationId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationRoleConnectionMetadataResult> {
+	): Promise<Loose<RESTGetAPIApplicationRoleConnectionMetadataResult>> {
 		return this.rest.get(`/applications/${applicationId}/role-connections/metadata`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/application-role-connection-metadata#update-application-role-connection-metadata-records */
 	updateMetadataRecords(
 		applicationId: string,
-		body: RESTPutAPIApplicationRoleConnectionMetadataJSONBody,
+		body: Loose<RESTPutAPIApplicationRoleConnectionMetadataJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIApplicationRoleConnectionMetadataResult> {
+	): Promise<Loose<RESTPutAPIApplicationRoleConnectionMetadataResult>> {
 		return this.rest.put(`/applications/${applicationId}/role-connections/metadata`, { ...options, body });
 	}
 }

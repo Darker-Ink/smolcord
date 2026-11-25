@@ -1,4 +1,5 @@
 import type { RESTGetAPIChannelMessagesQuery } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -69,7 +70,7 @@ export class LobbiesAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/lobby#get-lobby-messages */
 	getMessages(
 		lobbyId: string,
-		query?: Pick<RESTGetAPIChannelMessagesQuery, 'limit'>,
+		query?: Loose<Pick<RESTGetAPIChannelMessagesQuery, 'limit'>>,
 		options?: RouteOptions,
 	): Promise<unknown> {
 		return this.rest.get(`/lobbies/${lobbyId}/messages`, { ...options, query });

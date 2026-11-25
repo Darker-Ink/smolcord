@@ -7,6 +7,7 @@ import type {
 	RESTPostAPIAutoModerationRuleJSONBody,
 	RESTPostAPIAutoModerationRuleResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -15,21 +16,25 @@ import type { RouteOptions } from './resource.ts';
  */
 export class AutoModerationAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/auto-moderation#list-auto-moderation-rules-for-guild */
-	listRules(guildId: string, options?: RouteOptions): Promise<RESTGetAPIAutoModerationRulesResult> {
+	listRules(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIAutoModerationRulesResult>> {
 		return this.rest.get(`/guilds/${guildId}/auto-moderation/rules`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/auto-moderation#get-auto-moderation-rule */
-	getRule(guildId: string, ruleId: string, options?: RouteOptions): Promise<RESTGetAPIAutoModerationRuleResult> {
+	getRule(
+		guildId: string,
+		ruleId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIAutoModerationRuleResult>> {
 		return this.rest.get(`/guilds/${guildId}/auto-moderation/rules/${ruleId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/auto-moderation#create-auto-moderation-rule */
 	createRule(
 		guildId: string,
-		body: RESTPostAPIAutoModerationRuleJSONBody,
+		body: Loose<RESTPostAPIAutoModerationRuleJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIAutoModerationRuleResult> {
+	): Promise<Loose<RESTPostAPIAutoModerationRuleResult>> {
 		return this.rest.post(`/guilds/${guildId}/auto-moderation/rules`, { ...options, body });
 	}
 
@@ -37,9 +42,9 @@ export class AutoModerationAPI extends Resource {
 	editRule(
 		guildId: string,
 		ruleId: string,
-		body: RESTPatchAPIAutoModerationRuleJSONBody,
+		body: Loose<RESTPatchAPIAutoModerationRuleJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIAutoModerationRuleResult> {
+	): Promise<Loose<RESTPatchAPIAutoModerationRuleResult>> {
 		return this.rest.patch(`/guilds/${guildId}/auto-moderation/rules/${ruleId}`, { ...options, body });
 	}
 
@@ -48,7 +53,7 @@ export class AutoModerationAPI extends Resource {
 		guildId: string,
 		ruleId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIAutoModerationRuleResult> {
+	): Promise<Loose<RESTDeleteAPIAutoModerationRuleResult>> {
 		return this.rest.delete(`/guilds/${guildId}/auto-moderation/rules/${ruleId}`, options);
 	}
 }

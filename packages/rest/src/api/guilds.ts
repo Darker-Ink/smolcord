@@ -68,6 +68,7 @@ import type {
 	RESTPutAPIGuildOnboardingJSONBody,
 	RESTPutAPIGuildOnboardingResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -76,68 +77,76 @@ import type { RouteOptions } from './resource.ts';
  */
 export class GuildsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild */
-	get(guildId: string, query?: RESTGetAPIGuildQuery, options?: RouteOptions): Promise<RESTGetAPIGuildResult> {
+	get(
+		guildId: string,
+		query?: Loose<RESTGetAPIGuildQuery>,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIGuildResult>> {
 		return this.rest.get(`/guilds/${guildId}`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-preview */
-	getPreview(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildPreviewResult> {
+	getPreview(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildPreviewResult>> {
 		return this.rest.get(`/guilds/${guildId}/preview`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild */
-	edit(guildId: string, body: RESTPatchAPIGuildJSONBody, options?: RouteOptions): Promise<RESTPatchAPIGuildResult> {
+	edit(
+		guildId: string,
+		body: Loose<RESTPatchAPIGuildJSONBody>,
+		options?: RouteOptions,
+	): Promise<Loose<RESTPatchAPIGuildResult>> {
 		return this.rest.patch(`/guilds/${guildId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-channels */
-	getChannels(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildChannelsResult> {
+	getChannels(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildChannelsResult>> {
 		return this.rest.get(`/guilds/${guildId}/channels`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#create-guild-channel */
 	createChannel(
 		guildId: string,
-		body: RESTPostAPIGuildChannelJSONBody,
+		body: Loose<RESTPostAPIGuildChannelJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildChannelResult> {
+	): Promise<Loose<RESTPostAPIGuildChannelResult>> {
 		return this.rest.post(`/guilds/${guildId}/channels`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-channel-positions */
 	editChannelPositions(
 		guildId: string,
-		body: RESTPatchAPIGuildChannelPositionsJSONBody,
+		body: Loose<RESTPatchAPIGuildChannelPositionsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildChannelPositionsResult> {
+	): Promise<Loose<RESTPatchAPIGuildChannelPositionsResult>> {
 		return this.rest.patch(`/guilds/${guildId}/channels`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#list-active-guild-threads */
-	listActiveThreads(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildThreadsResult> {
+	listActiveThreads(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildThreadsResult>> {
 		return this.rest.get(`/guilds/${guildId}/threads/active`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-member */
-	getMember(guildId: string, userId: string, options?: RouteOptions): Promise<RESTGetAPIGuildMemberResult> {
+	getMember(guildId: string, userId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildMemberResult>> {
 		return this.rest.get(`/guilds/${guildId}/members/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#list-guild-members */
 	listMembers(
 		guildId: string,
-		query?: RESTGetAPIGuildMembersQuery,
+		query?: Loose<RESTGetAPIGuildMembersQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildMembersResult> {
+	): Promise<Loose<RESTGetAPIGuildMembersResult>> {
 		return this.rest.get(`/guilds/${guildId}/members`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#search-guild-members */
 	searchMembers(
 		guildId: string,
-		query: RESTGetAPIGuildMembersSearchQuery,
+		query: Loose<RESTGetAPIGuildMembersSearchQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildMembersSearchResult> {
+	): Promise<Loose<RESTGetAPIGuildMembersSearchResult>> {
 		return this.rest.get(`/guilds/${guildId}/members/search`, { ...options, query });
 	}
 
@@ -146,7 +155,7 @@ export class GuildsAPI extends Resource {
 		guildId: string,
 		userId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildMemberPermissionsResult> {
+	): Promise<Loose<RESTGetAPIGuildMemberPermissionsResult>> {
 		return this.rest.get(`/guilds/${guildId}/permissions/member/${userId}`, options);
 	}
 
@@ -154,9 +163,9 @@ export class GuildsAPI extends Resource {
 	addMember(
 		guildId: string,
 		userId: string,
-		body: RESTPutAPIGuildMemberJSONBody,
+		body: Loose<RESTPutAPIGuildMemberJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIGuildMemberResult> {
+	): Promise<Loose<RESTPutAPIGuildMemberResult>> {
 		return this.rest.put(`/guilds/${guildId}/members/${userId}`, { ...options, body });
 	}
 
@@ -164,18 +173,18 @@ export class GuildsAPI extends Resource {
 	editMember(
 		guildId: string,
 		userId: string,
-		body: RESTPatchAPIGuildMemberJSONBody,
+		body: Loose<RESTPatchAPIGuildMemberJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildMemberResult> {
+	): Promise<Loose<RESTPatchAPIGuildMemberResult>> {
 		return this.rest.patch(`/guilds/${guildId}/members/${userId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-current-member */
 	editCurrentMember(
 		guildId: string,
-		body: RESTPatchAPICurrentGuildMemberJSONBody,
+		body: Loose<RESTPatchAPICurrentGuildMemberJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPICurrentGuildMemberResult> {
+	): Promise<Loose<RESTPatchAPICurrentGuildMemberResult>> {
 		return this.rest.patch(`/guilds/${guildId}/members/@me`, { ...options, body });
 	}
 
@@ -185,7 +194,7 @@ export class GuildsAPI extends Resource {
 		userId: string,
 		roleId: string,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIGuildMemberRoleResult> {
+	): Promise<Loose<RESTPutAPIGuildMemberRoleResult>> {
 		return this.rest.put(`/guilds/${guildId}/members/${userId}/roles/${roleId}`, options);
 	}
 
@@ -195,26 +204,30 @@ export class GuildsAPI extends Resource {
 		userId: string,
 		roleId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIGuildMemberRoleResult> {
+	): Promise<Loose<RESTDeleteAPIGuildMemberRoleResult>> {
 		return this.rest.delete(`/guilds/${guildId}/members/${userId}/roles/${roleId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#remove-guild-member */
-	removeMember(guildId: string, userId: string, options?: RouteOptions): Promise<RESTDeleteAPIGuildMemberResult> {
+	removeMember(
+		guildId: string,
+		userId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTDeleteAPIGuildMemberResult>> {
 		return this.rest.delete(`/guilds/${guildId}/members/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-bans */
 	getBans(
 		guildId: string,
-		query?: RESTGetAPIGuildBansQuery,
+		query?: Loose<RESTGetAPIGuildBansQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildBansResult> {
+	): Promise<Loose<RESTGetAPIGuildBansResult>> {
 		return this.rest.get(`/guilds/${guildId}/bans`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-ban */
-	getBan(guildId: string, userId: string, options?: RouteOptions): Promise<RESTGetAPIGuildBanResult> {
+	getBan(guildId: string, userId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildBanResult>> {
 		return this.rest.get(`/guilds/${guildId}/bans/${userId}`, options);
 	}
 
@@ -222,33 +235,33 @@ export class GuildsAPI extends Resource {
 	createBan(
 		guildId: string,
 		userId: string,
-		body?: RESTPutAPIGuildBanJSONBody,
+		body?: Loose<RESTPutAPIGuildBanJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIGuildBanResult> {
+	): Promise<Loose<RESTPutAPIGuildBanResult>> {
 		return this.rest.put(`/guilds/${guildId}/bans/${userId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#remove-guild-ban */
-	removeBan(guildId: string, userId: string, options?: RouteOptions): Promise<RESTDeleteAPIGuildBanResult> {
+	removeBan(guildId: string, userId: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIGuildBanResult>> {
 		return this.rest.delete(`/guilds/${guildId}/bans/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#bulk-guild-ban */
 	bulkBan(
 		guildId: string,
-		body: RESTPostAPIGuildBulkBanJSONBody,
+		body: Loose<RESTPostAPIGuildBulkBanJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildBulkBanResult> {
+	): Promise<Loose<RESTPostAPIGuildBulkBanResult>> {
 		return this.rest.post(`/guilds/${guildId}/bulk-ban`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-roles */
-	getRoles(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildRolesResult> {
+	getRoles(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildRolesResult>> {
 		return this.rest.get(`/guilds/${guildId}/roles`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-role */
-	getRole(guildId: string, roleId: string, options?: RouteOptions): Promise<RESTGetAPIGuildRoleResult> {
+	getRole(guildId: string, roleId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildRoleResult>> {
 		return this.rest.get(`/guilds/${guildId}/roles/${roleId}`, options);
 	}
 
@@ -257,30 +270,33 @@ export class GuildsAPI extends Resource {
 		guildId: string,
 		roleId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildRolePermissionsResult> {
+	): Promise<Loose<RESTGetAPIGuildRolePermissionsResult>> {
 		return this.rest.get(`/guilds/${guildId}/permissions/role/${roleId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-role-member-counts */
-	getRoleMemberCounts(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildRoleMemberCountsResult> {
+	getRoleMemberCounts(
+		guildId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIGuildRoleMemberCountsResult>> {
 		return this.rest.get(`/guilds/${guildId}/roles/member-counts`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#create-guild-role */
 	createRole(
 		guildId: string,
-		body: RESTPostAPIGuildRoleJSONBody,
+		body: Loose<RESTPostAPIGuildRoleJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildRoleResult> {
+	): Promise<Loose<RESTPostAPIGuildRoleResult>> {
 		return this.rest.post(`/guilds/${guildId}/roles`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-role-positions */
 	editRolePositions(
 		guildId: string,
-		body: RESTPatchAPIGuildRolePositionsJSONBody,
+		body: Loose<RESTPatchAPIGuildRolePositionsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildRolePositionsResult> {
+	): Promise<Loose<RESTPatchAPIGuildRolePositionsResult>> {
 		return this.rest.patch(`/guilds/${guildId}/roles`, { ...options, body });
 	}
 
@@ -288,47 +304,47 @@ export class GuildsAPI extends Resource {
 	editRole(
 		guildId: string,
 		roleId: string,
-		body: RESTPatchAPIGuildRoleJSONBody,
+		body: Loose<RESTPatchAPIGuildRoleJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildRoleResult> {
+	): Promise<Loose<RESTPatchAPIGuildRoleResult>> {
 		return this.rest.patch(`/guilds/${guildId}/roles/${roleId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#delete-guild-role */
-	deleteRole(guildId: string, roleId: string, options?: RouteOptions): Promise<RESTDeleteAPIGuildRoleResult> {
+	deleteRole(guildId: string, roleId: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIGuildRoleResult>> {
 		return this.rest.delete(`/guilds/${guildId}/roles/${roleId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-prune-count */
 	getPruneCount(
 		guildId: string,
-		query?: RESTGetAPIGuildPruneCountQuery,
+		query?: Loose<RESTGetAPIGuildPruneCountQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildPruneCountResult> {
+	): Promise<Loose<RESTGetAPIGuildPruneCountResult>> {
 		return this.rest.get(`/guilds/${guildId}/prune`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#begin-guild-prune */
 	beginPrune(
 		guildId: string,
-		body?: RESTPostAPIGuildPruneJSONBody,
+		body?: Loose<RESTPostAPIGuildPruneJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildPruneResult> {
+	): Promise<Loose<RESTPostAPIGuildPruneResult>> {
 		return this.rest.post(`/guilds/${guildId}/prune`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-voice-regions */
-	getVoiceRegions(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildVoiceRegionsResult> {
+	getVoiceRegions(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildVoiceRegionsResult>> {
 		return this.rest.get(`/guilds/${guildId}/regions`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-invites */
-	getInvites(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildInvitesResult> {
+	getInvites(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildInvitesResult>> {
 		return this.rest.get(`/guilds/${guildId}/invites`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-integrations */
-	getIntegrations(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildIntegrationsResult> {
+	getIntegrations(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildIntegrationsResult>> {
 		return this.rest.get(`/guilds/${guildId}/integrations`, options);
 	}
 
@@ -337,77 +353,77 @@ export class GuildsAPI extends Resource {
 		guildId: string,
 		integrationId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIGuildIntegrationResult> {
+	): Promise<Loose<RESTDeleteAPIGuildIntegrationResult>> {
 		return this.rest.delete(`/guilds/${guildId}/integrations/${integrationId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-widget-settings */
-	getWidgetSettings(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildWidgetSettingsResult> {
+	getWidgetSettings(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildWidgetSettingsResult>> {
 		return this.rest.get(`/guilds/${guildId}/widget`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-widget */
 	editWidget(
 		guildId: string,
-		body: RESTPatchAPIGuildWidgetSettingsJSONBody,
+		body: Loose<RESTPatchAPIGuildWidgetSettingsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildWidgetSettingsResult> {
+	): Promise<Loose<RESTPatchAPIGuildWidgetSettingsResult>> {
 		return this.rest.patch(`/guilds/${guildId}/widget`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-widget */
-	getWidget(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildWidgetJSONResult> {
+	getWidget(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildWidgetJSONResult>> {
 		return this.rest.get(`/guilds/${guildId}/widget.json`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-vanity-url */
-	getVanityUrl(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildVanityUrlResult> {
+	getVanityUrl(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildVanityUrlResult>> {
 		return this.rest.get(`/guilds/${guildId}/vanity-url`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-widget-image */
 	getWidgetImage(
 		guildId: string,
-		query?: RESTGetAPIGuildWidgetImageQuery,
+		query?: Loose<RESTGetAPIGuildWidgetImageQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildWidgetImageResult> {
+	): Promise<Loose<RESTGetAPIGuildWidgetImageResult>> {
 		return this.rest.get(`/guilds/${guildId}/widget.png`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-welcome-screen */
-	getWelcomeScreen(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildWelcomeScreenResult> {
+	getWelcomeScreen(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildWelcomeScreenResult>> {
 		return this.rest.get(`/guilds/${guildId}/welcome-screen`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-welcome-screen */
 	editWelcomeScreen(
 		guildId: string,
-		body: RESTPatchAPIGuildWelcomeScreenJSONBody,
+		body: Loose<RESTPatchAPIGuildWelcomeScreenJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildWelcomeScreenResult> {
+	): Promise<Loose<RESTPatchAPIGuildWelcomeScreenResult>> {
 		return this.rest.patch(`/guilds/${guildId}/welcome-screen`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#get-guild-onboarding */
-	getOnboarding(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildOnboardingResult> {
+	getOnboarding(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildOnboardingResult>> {
 		return this.rest.get(`/guilds/${guildId}/onboarding`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-onboarding */
 	editOnboarding(
 		guildId: string,
-		body: RESTPutAPIGuildOnboardingJSONBody,
+		body: Loose<RESTPutAPIGuildOnboardingJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIGuildOnboardingResult> {
+	): Promise<Loose<RESTPutAPIGuildOnboardingResult>> {
 		return this.rest.put(`/guilds/${guildId}/onboarding`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/guild#modify-guild-incident-actions */
 	editIncidentActions(
 		guildId: string,
-		body: RESTPutAPIGuildIncidentActionsJSONBody,
+		body: Loose<RESTPutAPIGuildIncidentActionsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIGuildIncidentActionsResult> {
+	): Promise<Loose<RESTPutAPIGuildIncidentActionsResult>> {
 		return this.rest.put(`/guilds/${guildId}/incident-actions`, { ...options, body });
 	}
 }

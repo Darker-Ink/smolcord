@@ -1,7 +1,7 @@
 import { APIVersion, GatewayCloseCodes, GatewayOpcodes } from '@smolcord/constants';
 import { decode, encode } from '@smolcord/etf';
 import { detectRuntime, Emitter } from '@smolcord/runtime';
-import type { Compression, Decompressor, Runtime } from '@smolcord/runtime';
+import type { Compression, Decompressor, Loose, Runtime } from '@smolcord/runtime';
 import type {
 	APISoundboardSound,
 	GatewayChannelInfoDispatchData,
@@ -40,7 +40,7 @@ export interface ShardOptions {
 	compression?: Compression | null;
 	runtime?: Runtime;
 	/** Extra identify fields such as `presence`, `large_threshold` or `properties`. */
-	identify?: Partial<Omit<GatewayIdentifyData, 'token' | 'intents' | 'shard'>> & Record<string, unknown>;
+	identify?: Loose<Partial<Omit<GatewayIdentifyData, 'token' | 'intents' | 'shard'>>> & Record<string, unknown>;
 	identifyLimiter?: IdentifyLimiter;
 	/** A previous session to resume instead of identifying. */
 	session?: SessionInfo | null;
@@ -48,7 +48,7 @@ export interface ShardOptions {
 
 export interface ShardEvents {
 	dispatch: [payload: DispatchPayload, shard: Shard];
-	ready: [data: GatewayReadyDispatchData, shard: Shard];
+	ready: [data: Loose<GatewayReadyDispatchData>, shard: Shard];
 	resumed: [shard: Shard];
 	status: [status: ShardStatus, shard: Shard];
 	close: [code: number, reason: string, shard: Shard];
@@ -99,6 +99,7 @@ export class Shard extends Emitter<ShardEvents> {
 	readonly encoding: Encoding;
 	readonly compression: Compression | null;
 	readonly runtime: Runtime;
+	readonly intents: number;
 	/** Round trip time of the last heartbeat in milliseconds, -1 until the first ack. */
 	latency = -1;
 
@@ -132,6 +133,7 @@ export class Shard extends Emitter<ShardEvents> {
 		super();
 		this.id = options.id;
 		this.total = options.total;
+		this.intents = options.intents;
 		this.encoding = options.encoding ?? 'json';
 		this.runtime = options.runtime ?? detectRuntime();
 		this.compression =
@@ -200,21 +202,24 @@ export class Shard extends Emitter<ShardEvents> {
 		return requestGuildMembers(this, options, timeout);
 	}
 
-	requestSoundboardSounds(guildIds: string[], timeout?: number): Promise<Map<string, APISoundboardSound[]>> {
+	requestSoundboardSounds(guildIds: string[], timeout?: number): Promise<Map<string, Loose<APISoundboardSound>[]>> {
 		return requestSoundboardSounds(this, guildIds, timeout);
 	}
 
-	requestChannelInfo(data: GatewayRequestChannelInfoData, timeout?: number): Promise<GatewayChannelInfoDispatchData> {
+	requestChannelInfo(
+		data: GatewayRequestChannelInfoData,
+		timeout?: number,
+	): Promise<Loose<GatewayChannelInfoDispatchData>> {
 		return requestChannelInfo(this, data, timeout);
 	}
 
 	/** @see https://discord.com/developers/docs/events/gateway-events#update-presence */
-	updatePresence(data: GatewayPresenceUpdateData): void {
+	updatePresence(data: Loose<GatewayPresenceUpdateData>): void {
 		this.send({ op: GatewayOpcodes.PRESENCE_UPDATE, d: data });
 	}
 
 	/** @see https://discord.com/developers/docs/events/gateway-events#update-voice-state */
-	updateVoiceState(data: GatewayVoiceStateUpdateData): void {
+	updateVoiceState(data: Loose<GatewayVoiceStateUpdateData>): void {
 		this.send({ op: GatewayOpcodes.VOICE_STATE_UPDATE, d: data });
 	}
 
@@ -276,7 +281,7 @@ export class Shard extends Emitter<ShardEvents> {
 			case GatewayOpcodes.DISPATCH: {
 				if (payload.s !== null) this.#sequence = payload.s;
 				if (payload.t === 'READY') {
-					const data = payload.d as GatewayReadyDispatchData;
+					const data = payload.d as Loose<GatewayReadyDispatchData>;
 					this.#sessionId = data.session_id;
 					this.#resumeUrl = data.resume_gateway_url;
 					this.#connected();

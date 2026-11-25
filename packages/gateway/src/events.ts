@@ -1,6 +1,7 @@
+import type { Loose } from '@smolcord/runtime';
 import type { GatewayDispatchPayload, GatewaySendPayload } from 'discord-api-types/v10';
 
-type DiscordDispatchEvents = { [P in GatewayDispatchPayload as `${P['t']}`]: P['d'] };
+type DiscordDispatchEvents = { [P in GatewayDispatchPayload as `${P['t']}`]: Loose<P['d']> };
 
 /**
  * Dispatch event name to payload data. Augment this to type events Discord adds before the types catch up.
@@ -19,6 +20,6 @@ type NumericOpcode<O> = `${O & number}` extends `${infer N extends number}` ? N 
  */
 export type SendPayload = GatewaySendPayload extends infer P
 	? P extends { op: infer O; d: infer D }
-		? { op: NumericOpcode<O>; d: D }
+		? { op: NumericOpcode<O>; d: Loose<D> }
 		: never
 	: never;

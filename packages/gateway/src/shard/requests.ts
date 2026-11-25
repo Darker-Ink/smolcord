@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { GatewayOpcodes } from '@smolcord/constants';
+import { GatewayIntents, GatewayOpcodes } from '@smolcord/constants';
 import type {
 	APIGuildMember,
 	APISoundboardSound,
@@ -8,16 +8,21 @@ import type {
 	GatewayRequestChannelInfoData,
 	GatewayRequestGuildMembersData,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import type { DispatchPayload } from '../events.ts';
 import type { Shard } from './shard.ts';
 
 export interface GuildMembersResult {
-	members: APIGuildMember[];
-	presences: GatewayPresenceUpdate[];
+	members: Loose<APIGuildMember>[];
+	presences: Loose<GatewayPresenceUpdate>[];
 	not_found: string[];
 }
 
-export type RequestGuildMembersOptions = Omit<GatewayRequestGuildMembersData, 'nonce'> & { nonce?: string };
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+export type RequestGuildMembersOptions = Loose<DistributiveOmit<GatewayRequestGuildMembersData, 'nonce'>> & {
+	nonce?: string;
+};
 
 /**
  * Listens for dispatches until `handle` returns true. The timeout restarts with every matching dispatch.
@@ -70,6 +75,8 @@ export const requestGuildMembers = (
 	options: RequestGuildMembersOptions,
 	timeout = 30_000,
 ): Promise<GuildMembersResult> => {
+	if ('query' in options && options.query === '' && (shard.intents & GatewayIntents.GUILD_MEMBERS) === 0)
+		return Promise.reject(new Error('Requesting every member needs the GUILD_MEMBERS intent'));
 	const nonce = options.nonce ?? randomUUID().replaceAll('-', '');
 	const result: GuildMembersResult = { members: [], presences: [], not_found: [] };
 	return collect<GuildMembersResult>(
@@ -102,10 +109,10 @@ export const requestSoundboardSounds = (
 	shard: Shard,
 	guildIds: string[],
 	timeout = 30_000,
-): Promise<Map<string, APISoundboardSound[]>> => {
+): Promise<Map<string, Loose<APISoundboardSound>[]>> => {
 	const pending = new Set(guildIds);
-	const result = new Map<string, APISoundboardSound[]>();
-	return collect<Map<string, APISoundboardSound[]>>(
+	const result = new Map<string, Loose<APISoundboardSound>[]>();
+	return collect<Map<string, Loose<APISoundboardSound>[]>>(
 		shard,
 		timeout,
 		(payload, resolve) => {
@@ -126,10 +133,10 @@ export const requestSoundboardSounds = (
  */
 export const requestChannelInfo = (
 	shard: Shard,
-	data: GatewayRequestChannelInfoData,
+	data: Loose<GatewayRequestChannelInfoData>,
 	timeout = 30_000,
-): Promise<GatewayChannelInfoDispatchData> =>
-	collect<GatewayChannelInfoDispatchData>(
+): Promise<Loose<GatewayChannelInfoDispatchData>> =>
+	collect<Loose<GatewayChannelInfoDispatchData>>(
 		shard,
 		timeout,
 		(payload, resolve) => {

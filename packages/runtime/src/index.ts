@@ -9,3 +9,4 @@ export * from './emitter.ts';
 export type * from './types.ts';
 
 export const detectRuntime = (): Runtime => ('Bun' in globalThis ? bun : node);
+export type * from './loose.ts';

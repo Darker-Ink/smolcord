@@ -22,6 +22,7 @@ import type {
 	RESTPutAPIApplicationGuildCommandsJSONBody,
 	RESTPutAPIApplicationGuildCommandsResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -32,18 +33,18 @@ export class CommandsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/interactions/application-commands#get-global-application-commands */
 	getGlobal(
 		applicationId: string,
-		query?: RESTGetAPIApplicationCommandsQuery,
+		query?: Loose<RESTGetAPIApplicationCommandsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationCommandsResult> {
+	): Promise<Loose<RESTGetAPIApplicationCommandsResult>> {
 		return this.rest.get(`/applications/${applicationId}/commands`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/interactions/application-commands#create-global-application-command */
 	createGlobal(
 		applicationId: string,
-		body: RESTPostAPIApplicationCommandsJSONBody,
+		body: Loose<RESTPostAPIApplicationCommandsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIApplicationCommandsResult> {
+	): Promise<Loose<RESTPostAPIApplicationCommandsResult>> {
 		return this.rest.post(`/applications/${applicationId}/commands`, { ...options, body });
 	}
 
@@ -52,7 +53,7 @@ export class CommandsAPI extends Resource {
 		applicationId: string,
 		commandId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationCommandResult> {
+	): Promise<Loose<RESTGetAPIApplicationCommandResult>> {
 		return this.rest.get(`/applications/${applicationId}/commands/${commandId}`, options);
 	}
 
@@ -60,9 +61,9 @@ export class CommandsAPI extends Resource {
 	editGlobal(
 		applicationId: string,
 		commandId: string,
-		body: RESTPatchAPIApplicationCommandJSONBody,
+		body: Loose<RESTPatchAPIApplicationCommandJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIApplicationCommandResult> {
+	): Promise<Loose<RESTPatchAPIApplicationCommandResult>> {
 		return this.rest.patch(`/applications/${applicationId}/commands/${commandId}`, { ...options, body });
 	}
 
@@ -74,9 +75,9 @@ export class CommandsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/interactions/application-commands#bulk-overwrite-global-application-commands */
 	bulkOverwriteGlobal(
 		applicationId: string,
-		body: RESTPutAPIApplicationCommandsJSONBody,
+		body: Loose<RESTPutAPIApplicationCommandsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIApplicationCommandsResult> {
+	): Promise<Loose<RESTPutAPIApplicationCommandsResult>> {
 		return this.rest.put(`/applications/${applicationId}/commands`, { ...options, body });
 	}
 
@@ -84,9 +85,9 @@ export class CommandsAPI extends Resource {
 	getGuild(
 		applicationId: string,
 		guildId: string,
-		query?: RESTGetAPIApplicationGuildCommandsQuery,
+		query?: Loose<RESTGetAPIApplicationGuildCommandsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationGuildCommandsResult> {
+	): Promise<Loose<RESTGetAPIApplicationGuildCommandsResult>> {
 		return this.rest.get(`/applications/${applicationId}/guilds/${guildId}/commands`, { ...options, query });
 	}
 
@@ -94,9 +95,9 @@ export class CommandsAPI extends Resource {
 	createGuild(
 		applicationId: string,
 		guildId: string,
-		body: RESTPostAPIApplicationGuildCommandsJSONBody,
+		body: Loose<RESTPostAPIApplicationGuildCommandsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIApplicationGuildCommandsResult> {
+	): Promise<Loose<RESTPostAPIApplicationGuildCommandsResult>> {
 		return this.rest.post(`/applications/${applicationId}/guilds/${guildId}/commands`, { ...options, body });
 	}
 
@@ -106,7 +107,7 @@ export class CommandsAPI extends Resource {
 		guildId: string,
 		commandId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationGuildCommandResult> {
+	): Promise<Loose<RESTGetAPIApplicationGuildCommandResult>> {
 		return this.rest.get(`/applications/${applicationId}/guilds/${guildId}/commands/${commandId}`, options);
 	}
 
@@ -115,9 +116,9 @@ export class CommandsAPI extends Resource {
 		applicationId: string,
 		guildId: string,
 		commandId: string,
-		body: RESTPatchAPIApplicationGuildCommandJSONBody,
+		body: Loose<RESTPatchAPIApplicationGuildCommandJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIApplicationGuildCommandResult> {
+	): Promise<Loose<RESTPatchAPIApplicationGuildCommandResult>> {
 		return this.rest.patch(`/applications/${applicationId}/guilds/${guildId}/commands/${commandId}`, {
 			...options,
 			body,
@@ -133,9 +134,9 @@ export class CommandsAPI extends Resource {
 	bulkOverwriteGuild(
 		applicationId: string,
 		guildId: string,
-		body: RESTPutAPIApplicationGuildCommandsJSONBody,
+		body: Loose<RESTPutAPIApplicationGuildCommandsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIApplicationGuildCommandsResult> {
+	): Promise<Loose<RESTPutAPIApplicationGuildCommandsResult>> {
 		return this.rest.put(`/applications/${applicationId}/guilds/${guildId}/commands`, { ...options, body });
 	}
 
@@ -144,7 +145,7 @@ export class CommandsAPI extends Resource {
 		applicationId: string,
 		guildId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildApplicationCommandsPermissionsResult> {
+	): Promise<Loose<RESTGetAPIGuildApplicationCommandsPermissionsResult>> {
 		return this.rest.get(`/applications/${applicationId}/guilds/${guildId}/commands/permissions`, options);
 	}
 
@@ -154,7 +155,7 @@ export class CommandsAPI extends Resource {
 		guildId: string,
 		commandId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIApplicationCommandPermissionsResult> {
+	): Promise<Loose<RESTGetAPIApplicationCommandPermissionsResult>> {
 		return this.rest.get(
 			`/applications/${applicationId}/guilds/${guildId}/commands/${commandId}/permissions`,
 			options,
@@ -166,9 +167,9 @@ export class CommandsAPI extends Resource {
 		applicationId: string,
 		guildId: string,
 		commandId: string,
-		body: RESTPutAPIApplicationCommandPermissionsJSONBody,
+		body: Loose<RESTPutAPIApplicationCommandPermissionsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIApplicationCommandPermissionsResult> {
+	): Promise<Loose<RESTPutAPIApplicationCommandPermissionsResult>> {
 		return this.rest.put(`/applications/${applicationId}/guilds/${guildId}/commands/${commandId}/permissions`, {
 			...options,
 			body,

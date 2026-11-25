@@ -11,6 +11,7 @@ import type {
 	RESTPostAPIEntitlementJSONBody,
 	RESTPostAPIEntitlementResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -23,9 +24,9 @@ export class MonetizationAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/entitlement#list-entitlements */
 	listEntitlements(
 		applicationId: string,
-		query?: RESTGetAPIEntitlementsQuery,
+		query?: Loose<RESTGetAPIEntitlementsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIEntitlementsResult> {
+	): Promise<Loose<RESTGetAPIEntitlementsResult>> {
 		return this.rest.get(`/applications/${applicationId}/entitlements`, { ...options, query });
 	}
 
@@ -34,7 +35,7 @@ export class MonetizationAPI extends Resource {
 		applicationId: string,
 		entitlementId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIEntitlementResult> {
+	): Promise<Loose<RESTGetAPIEntitlementResult>> {
 		return this.rest.get(`/applications/${applicationId}/entitlements/${entitlementId}`, options);
 	}
 
@@ -43,16 +44,16 @@ export class MonetizationAPI extends Resource {
 		applicationId: string,
 		entitlementId: string,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIEntitlementConsumeResult> {
+	): Promise<Loose<RESTPostAPIEntitlementConsumeResult>> {
 		return this.rest.post(`/applications/${applicationId}/entitlements/${entitlementId}/consume`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/entitlement#create-test-entitlement */
 	createTestEntitlement(
 		applicationId: string,
-		body: RESTPostAPIEntitlementJSONBody,
+		body: Loose<RESTPostAPIEntitlementJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIEntitlementResult> {
+	): Promise<Loose<RESTPostAPIEntitlementResult>> {
 		return this.rest.post(`/applications/${applicationId}/entitlements`, { ...options, body });
 	}
 
@@ -61,21 +62,21 @@ export class MonetizationAPI extends Resource {
 		applicationId: string,
 		entitlementId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIEntitlementResult> {
+	): Promise<Loose<RESTDeleteAPIEntitlementResult>> {
 		return this.rest.delete(`/applications/${applicationId}/entitlements/${entitlementId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/sku#list-skus */
-	listSKUs(applicationId: string, options?: RouteOptions): Promise<RESTGetAPISKUsResult> {
+	listSKUs(applicationId: string, options?: RouteOptions): Promise<Loose<RESTGetAPISKUsResult>> {
 		return this.rest.get(`/applications/${applicationId}/skus`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/subscription#list-sku-subscriptions */
 	listSKUSubscriptions(
 		skuId: string,
-		query?: RESTGetAPISKUSubscriptionsQuery,
+		query?: Loose<RESTGetAPISKUSubscriptionsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPISKUSubscriptionsResult> {
+	): Promise<Loose<RESTGetAPISKUSubscriptionsResult>> {
 		return this.rest.get(`/skus/${skuId}/subscriptions`, { ...options, query });
 	}
 
@@ -84,7 +85,7 @@ export class MonetizationAPI extends Resource {
 		skuId: string,
 		subscriptionId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPISKUSubscriptionResult> {
+	): Promise<Loose<RESTGetAPISKUSubscriptionResult>> {
 		return this.rest.get(`/skus/${skuId}/subscriptions/${subscriptionId}`, options);
 	}
 }

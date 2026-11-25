@@ -29,6 +29,7 @@ import type {
 	RESTPostAPIWebhookWithTokenSlackWaitResult,
 	RESTPostAPIWebhookWithTokenWaitResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { FileRouteOptions, RouteOptions } from './resource.ts';
 
@@ -39,24 +40,24 @@ export class WebhooksAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/webhook#create-webhook */
 	create(
 		channelId: string,
-		body: RESTPostAPIChannelWebhookJSONBody,
+		body: Loose<RESTPostAPIChannelWebhookJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIChannelWebhookResult> {
+	): Promise<Loose<RESTPostAPIChannelWebhookResult>> {
 		return this.rest.post(`/channels/${channelId}/webhooks`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/webhook#get-channel-webhooks */
-	getChannelWebhooks(channelId: string, options?: RouteOptions): Promise<RESTGetAPIChannelWebhooksResult> {
+	getChannelWebhooks(channelId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIChannelWebhooksResult>> {
 		return this.rest.get(`/channels/${channelId}/webhooks`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/webhook#get-guild-webhooks */
-	getGuildWebhooks(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildWebhooksResult> {
+	getGuildWebhooks(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildWebhooksResult>> {
 		return this.rest.get(`/guilds/${guildId}/webhooks`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/webhook#get-webhook */
-	get(webhookId: string, options?: RouteOptions): Promise<RESTGetAPIWebhookResult> {
+	get(webhookId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIWebhookResult>> {
 		return this.rest.get(`/webhooks/${webhookId}`, options);
 	}
 
@@ -65,16 +66,16 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIWebhookWithTokenResult> {
+	): Promise<Loose<RESTGetAPIWebhookWithTokenResult>> {
 		return this.rest.get(`/webhooks/${webhookId}/${webhookToken}`, { ...options, auth: false });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/webhook#modify-webhook */
 	edit(
 		webhookId: string,
-		body: RESTPatchAPIWebhookJSONBody,
+		body: Loose<RESTPatchAPIWebhookJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIWebhookResult> {
+	): Promise<Loose<RESTPatchAPIWebhookResult>> {
 		return this.rest.patch(`/webhooks/${webhookId}`, { ...options, body });
 	}
 
@@ -82,14 +83,14 @@ export class WebhooksAPI extends Resource {
 	editWithToken(
 		webhookId: string,
 		webhookToken: string,
-		body: RESTPatchAPIWebhookWithTokenJSONBody,
+		body: Loose<RESTPatchAPIWebhookWithTokenJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIWebhookWithTokenResult> {
+	): Promise<Loose<RESTPatchAPIWebhookWithTokenResult>> {
 		return this.rest.patch(`/webhooks/${webhookId}/${webhookToken}`, { ...options, body, auth: false });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/webhook#delete-webhook */
-	delete(webhookId: string, options?: RouteOptions): Promise<RESTDeleteAPIWebhookResult> {
+	delete(webhookId: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIWebhookResult>> {
 		return this.rest.delete(`/webhooks/${webhookId}`, options);
 	}
 
@@ -98,7 +99,7 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIWebhookWithTokenResult> {
+	): Promise<Loose<RESTDeleteAPIWebhookWithTokenResult>> {
 		return this.rest.delete(`/webhooks/${webhookId}/${webhookToken}`, { ...options, auth: false });
 	}
 
@@ -106,10 +107,10 @@ export class WebhooksAPI extends Resource {
 	execute(
 		webhookId: string,
 		webhookToken: string,
-		body: RESTPostAPIWebhookWithTokenJSONBody,
-		query?: RESTPostAPIWebhookWithTokenQuery,
+		body: Loose<RESTPostAPIWebhookWithTokenJSONBody>,
+		query?: Loose<RESTPostAPIWebhookWithTokenQuery>,
 		options?: FileRouteOptions,
-	): Promise<RESTPostAPIWebhookWithTokenResult | RESTPostAPIWebhookWithTokenWaitResult> {
+	): Promise<Loose<RESTPostAPIWebhookWithTokenResult | RESTPostAPIWebhookWithTokenWaitResult>> {
 		return this.rest.post(`/webhooks/${webhookId}/${webhookToken}`, { ...options, body, query, auth: false });
 	}
 
@@ -118,9 +119,9 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		body: unknown,
-		query?: RESTPostAPIWebhookWithTokenSlackQuery,
+		query?: Loose<RESTPostAPIWebhookWithTokenSlackQuery>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIWebhookWithTokenSlackResult | RESTPostAPIWebhookWithTokenSlackWaitResult> {
+	): Promise<Loose<RESTPostAPIWebhookWithTokenSlackResult | RESTPostAPIWebhookWithTokenSlackWaitResult>> {
 		return this.rest.post(`/webhooks/${webhookId}/${webhookToken}/slack`, {
 			...options,
 			body,
@@ -134,9 +135,9 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		body: unknown,
-		query?: RESTPostAPIWebhookWithTokenGitHubQuery,
+		query?: Loose<RESTPostAPIWebhookWithTokenGitHubQuery>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIWebhookWithTokenGitHubResult | RESTPostAPIWebhookWithTokenGitHubWaitResult> {
+	): Promise<Loose<RESTPostAPIWebhookWithTokenGitHubResult | RESTPostAPIWebhookWithTokenGitHubWaitResult>> {
 		return this.rest.post(`/webhooks/${webhookId}/${webhookToken}/github`, {
 			...options,
 			body,
@@ -150,9 +151,9 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		messageId: string,
-		query?: RESTGetAPIWebhookWithTokenMessageQuery,
+		query?: Loose<RESTGetAPIWebhookWithTokenMessageQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIWebhookWithTokenMessageResult> {
+	): Promise<Loose<RESTGetAPIWebhookWithTokenMessageResult>> {
 		return this.rest.get(`/webhooks/${webhookId}/${webhookToken}/messages/${messageId}`, {
 			...options,
 			query,
@@ -165,10 +166,10 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		messageId: string,
-		body: RESTPatchAPIWebhookWithTokenMessageJSONBody,
-		query?: RESTPatchAPIWebhookWithTokenMessageQuery,
+		body: Loose<RESTPatchAPIWebhookWithTokenMessageJSONBody>,
+		query?: Loose<RESTPatchAPIWebhookWithTokenMessageQuery>,
 		options?: FileRouteOptions,
-	): Promise<RESTPatchAPIWebhookWithTokenMessageResult> {
+	): Promise<Loose<RESTPatchAPIWebhookWithTokenMessageResult>> {
 		return this.rest.patch(`/webhooks/${webhookId}/${webhookToken}/messages/${messageId}`, {
 			...options,
 			body,
@@ -182,9 +183,9 @@ export class WebhooksAPI extends Resource {
 		webhookId: string,
 		webhookToken: string,
 		messageId: string,
-		query?: RESTDeleteAPIWebhookWithTokenMessageQuery,
+		query?: Loose<RESTDeleteAPIWebhookWithTokenMessageQuery>,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIWebhookWithTokenMessageResult> {
+	): Promise<Loose<RESTDeleteAPIWebhookWithTokenMessageResult>> {
 		return this.rest.delete(`/webhooks/${webhookId}/${webhookToken}/messages/${messageId}`, {
 			...options,
 			query,

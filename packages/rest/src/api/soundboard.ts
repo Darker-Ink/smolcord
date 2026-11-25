@@ -10,6 +10,7 @@ import type {
 	RESTPostAPISendSoundboardSoundResult,
 	RESTPostAPISoundboardSendSoundJSONBody,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -20,33 +21,37 @@ export class SoundboardAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/soundboard#send-soundboard-sound */
 	send(
 		channelId: string,
-		body: RESTPostAPISoundboardSendSoundJSONBody,
+		body: Loose<RESTPostAPISoundboardSendSoundJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPISendSoundboardSoundResult> {
+	): Promise<Loose<RESTPostAPISendSoundboardSoundResult>> {
 		return this.rest.post(`/channels/${channelId}/send-soundboard-sound`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/soundboard#list-default-soundboard-sounds */
-	listDefault(options?: RouteOptions): Promise<RESTGetAPISoundboardDefaultSoundsResult> {
+	listDefault(options?: RouteOptions): Promise<Loose<RESTGetAPISoundboardDefaultSoundsResult>> {
 		return this.rest.get('/soundboard-default-sounds', options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/soundboard#list-guild-soundboard-sounds */
-	listGuild(guildId: string, options?: RouteOptions): Promise<RESTGetAPIGuildSoundboardSoundsResult> {
+	listGuild(guildId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIGuildSoundboardSoundsResult>> {
 		return this.rest.get(`/guilds/${guildId}/soundboard-sounds`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/soundboard#get-guild-soundboard-sound */
-	getGuild(guildId: string, soundId: string, options?: RouteOptions): Promise<RESTGetAPIGuildSoundboardSoundResult> {
+	getGuild(
+		guildId: string,
+		soundId: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIGuildSoundboardSoundResult>> {
 		return this.rest.get(`/guilds/${guildId}/soundboard-sounds/${soundId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/soundboard#create-guild-soundboard-sound */
 	createGuild(
 		guildId: string,
-		body: RESTPostAPIGuildSoundboardSoundJSONBody,
+		body: Loose<RESTPostAPIGuildSoundboardSoundJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIGuildSoundboardSoundResult> {
+	): Promise<Loose<RESTPostAPIGuildSoundboardSoundResult>> {
 		return this.rest.post(`/guilds/${guildId}/soundboard-sounds`, { ...options, body });
 	}
 
@@ -54,9 +59,9 @@ export class SoundboardAPI extends Resource {
 	editGuild(
 		guildId: string,
 		soundId: string,
-		body: RESTPatchAPIGuildSoundboardSoundJSONBody,
+		body: Loose<RESTPatchAPIGuildSoundboardSoundJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildSoundboardSoundResult> {
+	): Promise<Loose<RESTPatchAPIGuildSoundboardSoundResult>> {
 		return this.rest.patch(`/guilds/${guildId}/soundboard-sounds/${soundId}`, { ...options, body });
 	}
 
@@ -65,7 +70,7 @@ export class SoundboardAPI extends Resource {
 		guildId: string,
 		soundId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIGuildSoundboardSoundResult> {
+	): Promise<Loose<RESTDeleteAPIGuildSoundboardSoundResult>> {
 		return this.rest.delete(`/guilds/${guildId}/soundboard-sounds/${soundId}`, options);
 	}
 }

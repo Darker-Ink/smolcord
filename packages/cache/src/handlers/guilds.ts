@@ -1,3 +1,4 @@
+import type { Loose } from '@smolcord/runtime';
 import type {
 	GatewayGuildCreateDispatchData,
 	GatewayGuildDeleteDispatchData,
@@ -9,7 +10,7 @@ import { all, then } from './helpers.ts';
 import { setMember } from './members.ts';
 import type { Handlers } from './types.ts';
 
-const createGuild = (cache: Cache<boolean>, data: GatewayGuildCreateDispatchData) => {
+const createGuild = (cache: Cache<boolean>, data: Loose<GatewayGuildCreateDispatchData>) => {
 	if ((data as { unavailable?: boolean }).unavailable) return undefined;
 	const {
 		channels,
@@ -67,7 +68,7 @@ const deleteGuild = (cache: Cache<boolean>, id: string) =>
 
 export const guildHandlers: Handlers = {
 	GUILD_CREATE: createGuild,
-	GUILD_UPDATE: (cache, data: GatewayGuildModifyDispatchData) => {
+	GUILD_UPDATE: (cache, data: Loose<GatewayGuildModifyDispatchData>) => {
 		const guilds = cache.guilds;
 		if (!guilds) return undefined;
 		const { roles, emojis, stickers, ...guild } = data;
@@ -75,7 +76,7 @@ export const guildHandlers: Handlers = {
 			then(guilds.set(data.id, (old ? { ...old, ...guild } : guild) as CachedGuild), () => old),
 		);
 	},
-	GUILD_DELETE: (cache, data: GatewayGuildDeleteDispatchData) => {
+	GUILD_DELETE: (cache, data: Loose<GatewayGuildDeleteDispatchData>) => {
 		const guilds = cache.guilds;
 		if (!data.unavailable)
 			return then(guilds?.get(data.id), (old) =>

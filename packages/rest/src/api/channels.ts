@@ -38,6 +38,7 @@ import type {
 	RESTPutAPIChannelVoiceStatusResult,
 } from 'discord-api-types/v10';
 import type { RawFile } from '../core/rest.ts';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { FileRouteOptions, RouteOptions } from './resource.ts';
 
@@ -46,16 +47,16 @@ import type { FileRouteOptions, RouteOptions } from './resource.ts';
  */
 export class ChannelsAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/channel#get-channel */
-	get(channelId: string, options?: RouteOptions): Promise<RESTGetAPIChannelResult> {
+	get(channelId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIChannelResult>> {
 		return this.rest.get(`/channels/${channelId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#modify-channel */
 	edit(
 		channelId: string,
-		body: RESTPatchAPIChannelJSONBody,
+		body: Loose<RESTPatchAPIChannelJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIChannelResult> {
+	): Promise<Loose<RESTPatchAPIChannelResult>> {
 		return this.rest.patch(`/channels/${channelId}`, { ...options, body });
 	}
 
@@ -63,9 +64,9 @@ export class ChannelsAPI extends Resource {
 	getMemberPermissions(
 		channelId: string,
 		userId: string,
-		query?: RESTGetAPIChannelMemberPermissionsQuery,
+		query?: Loose<RESTGetAPIChannelMemberPermissionsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelMemberPermissionsResult> {
+	): Promise<Loose<RESTGetAPIChannelMemberPermissionsResult>> {
 		return this.rest.get(`/channels/${channelId}/permissions/member/${userId}`, { ...options, query });
 	}
 
@@ -73,23 +74,23 @@ export class ChannelsAPI extends Resource {
 	getRolePermissions(
 		channelId: string,
 		roleId: string,
-		query?: RESTGetAPIChannelRolePermissionsQuery,
+		query?: Loose<RESTGetAPIChannelRolePermissionsQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelRolePermissionsResult> {
+	): Promise<Loose<RESTGetAPIChannelRolePermissionsResult>> {
 		return this.rest.get(`/channels/${channelId}/permissions/role/${roleId}`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#set-voice-channel-status */
 	setVoiceStatus(
 		channelId: string,
-		body: RESTPutAPIChannelVoiceStatusJSONBody,
+		body: Loose<RESTPutAPIChannelVoiceStatusJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIChannelVoiceStatusResult> {
+	): Promise<Loose<RESTPutAPIChannelVoiceStatusResult>> {
 		return this.rest.put(`/channels/${channelId}/voice-status`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#deleteclose-channel */
-	delete(channelId: string, options?: RouteOptions): Promise<RESTDeleteAPIChannelResult> {
+	delete(channelId: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIChannelResult>> {
 		return this.rest.delete(`/channels/${channelId}`, options);
 	}
 
@@ -97,24 +98,24 @@ export class ChannelsAPI extends Resource {
 	editPermissions(
 		channelId: string,
 		overwriteId: string,
-		body: RESTPutAPIChannelPermissionJSONBody,
+		body: Loose<RESTPutAPIChannelPermissionJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIChannelPermissionResult> {
+	): Promise<Loose<RESTPutAPIChannelPermissionResult>> {
 		return this.rest.put(`/channels/${channelId}/permissions/${overwriteId}`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#get-channel-invites */
-	getInvites(channelId: string, options?: RouteOptions): Promise<RESTGetAPIChannelInvitesResult> {
+	getInvites(channelId: string, options?: RouteOptions): Promise<Loose<RESTGetAPIChannelInvitesResult>> {
 		return this.rest.get(`/channels/${channelId}/invites`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#create-channel-invite */
 	createInvite(
 		channelId: string,
-		body: RESTPostAPIChannelInviteJSONBody,
+		body: Loose<RESTPostAPIChannelInviteJSONBody>,
 		targetUsersFile?: RawFile,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIChannelInviteResult> {
+	): Promise<Loose<RESTPostAPIChannelInviteResult>> {
 		return this.rest.post(`/channels/${channelId}/invites`, {
 			...options,
 			body,
@@ -127,21 +128,21 @@ export class ChannelsAPI extends Resource {
 		channelId: string,
 		overwriteId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIChannelPermissionResult> {
+	): Promise<Loose<RESTDeleteAPIChannelPermissionResult>> {
 		return this.rest.delete(`/channels/${channelId}/permissions/${overwriteId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#follow-announcement-channel */
 	followAnnouncement(
 		channelId: string,
-		body: RESTPostAPIChannelFollowersJSONBody,
+		body: Loose<RESTPostAPIChannelFollowersJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIChannelFollowersResult> {
+	): Promise<Loose<RESTPostAPIChannelFollowersResult>> {
 		return this.rest.post(`/channels/${channelId}/followers`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#trigger-typing-indicator */
-	triggerTyping(channelId: string, options?: RouteOptions): Promise<RESTPostAPIChannelTypingResult> {
+	triggerTyping(channelId: string, options?: RouteOptions): Promise<Loose<RESTPostAPIChannelTypingResult>> {
 		return this.rest.post(`/channels/${channelId}/typing`, options);
 	}
 
@@ -149,9 +150,9 @@ export class ChannelsAPI extends Resource {
 	groupDmAddRecipient(
 		channelId: string,
 		userId: string,
-		body: RESTPutAPIChannelRecipientJSONBody,
+		body: Loose<RESTPutAPIChannelRecipientJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIChannelRecipientResult> {
+	): Promise<Loose<RESTPutAPIChannelRecipientResult>> {
 		return this.rest.put(`/channels/${channelId}/recipients/${userId}`, { ...options, body });
 	}
 
@@ -160,7 +161,7 @@ export class ChannelsAPI extends Resource {
 		channelId: string,
 		userId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIChannelRecipientResult> {
+	): Promise<Loose<RESTDeleteAPIChannelRecipientResult>> {
 		return this.rest.delete(`/channels/${channelId}/recipients/${userId}`, options);
 	}
 
@@ -168,32 +169,32 @@ export class ChannelsAPI extends Resource {
 	startThreadFromMessage(
 		channelId: string,
 		messageId: string,
-		body: RESTPostAPIChannelMessagesThreadsJSONBody,
+		body: Loose<RESTPostAPIChannelMessagesThreadsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIChannelMessagesThreadsResult> {
+	): Promise<Loose<RESTPostAPIChannelMessagesThreadsResult>> {
 		return this.rest.post(`/channels/${channelId}/messages/${messageId}/threads`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#start-thread-without-message */
 	startThreadWithoutMessage(
 		channelId: string,
-		body: RESTPostAPIChannelThreadsJSONBody,
+		body: Loose<RESTPostAPIChannelThreadsJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPostAPIChannelThreadsResult> {
+	): Promise<Loose<RESTPostAPIChannelThreadsResult>> {
 		return this.rest.post(`/channels/${channelId}/threads`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#start-thread-in-forum-or-media-channel */
 	startThreadInForumOrMediaChannel(
 		channelId: string,
-		body: RESTPostAPIGuildForumThreadsJSONBody,
+		body: Loose<RESTPostAPIGuildForumThreadsJSONBody>,
 		options?: FileRouteOptions,
-	): Promise<RESTPostAPIChannelThreadsResult> {
+	): Promise<Loose<RESTPostAPIChannelThreadsResult>> {
 		return this.rest.post(`/channels/${channelId}/threads`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#join-thread */
-	joinThread(channelId: string, options?: RouteOptions): Promise<RESTPutAPIChannelThreadMembersResult> {
+	joinThread(channelId: string, options?: RouteOptions): Promise<Loose<RESTPutAPIChannelThreadMembersResult>> {
 		return this.rest.put(`/channels/${channelId}/thread-members/@me`, options);
 	}
 
@@ -202,12 +203,12 @@ export class ChannelsAPI extends Resource {
 		channelId: string,
 		userId: string,
 		options?: RouteOptions,
-	): Promise<RESTPutAPIChannelThreadMembersResult> {
+	): Promise<Loose<RESTPutAPIChannelThreadMembersResult>> {
 		return this.rest.put(`/channels/${channelId}/thread-members/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#leave-thread */
-	leaveThread(channelId: string, options?: RouteOptions): Promise<RESTDeleteAPIChannelThreadMembersResult> {
+	leaveThread(channelId: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIChannelThreadMembersResult>> {
 		return this.rest.delete(`/channels/${channelId}/thread-members/@me`, options);
 	}
 
@@ -216,7 +217,7 @@ export class ChannelsAPI extends Resource {
 		channelId: string,
 		userId: string,
 		options?: RouteOptions,
-	): Promise<RESTDeleteAPIChannelThreadMembersResult> {
+	): Promise<Loose<RESTDeleteAPIChannelThreadMembersResult>> {
 		return this.rest.delete(`/channels/${channelId}/thread-members/${userId}`, options);
 	}
 
@@ -224,45 +225,45 @@ export class ChannelsAPI extends Resource {
 	getThreadMember(
 		channelId: string,
 		userId: string,
-		query?: RESTGetAPIChannelThreadMemberQuery,
+		query?: Loose<RESTGetAPIChannelThreadMemberQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelThreadMemberResult> {
+	): Promise<Loose<RESTGetAPIChannelThreadMemberResult>> {
 		return this.rest.get(`/channels/${channelId}/thread-members/${userId}`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#list-thread-members */
 	listThreadMembers(
 		channelId: string,
-		query?: RESTGetAPIChannelThreadMembersQuery,
+		query?: Loose<RESTGetAPIChannelThreadMembersQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelThreadMembersResult> {
+	): Promise<Loose<RESTGetAPIChannelThreadMembersResult>> {
 		return this.rest.get(`/channels/${channelId}/thread-members`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#list-public-archived-threads */
 	listPublicArchivedThreads(
 		channelId: string,
-		query?: RESTGetAPIChannelThreadsArchivedQuery,
+		query?: Loose<RESTGetAPIChannelThreadsArchivedQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelThreadsArchivedPublicResult> {
+	): Promise<Loose<RESTGetAPIChannelThreadsArchivedPublicResult>> {
 		return this.rest.get(`/channels/${channelId}/threads/archived/public`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#list-private-archived-threads */
 	listPrivateArchivedThreads(
 		channelId: string,
-		query?: RESTGetAPIChannelThreadsArchivedQuery,
+		query?: Loose<RESTGetAPIChannelThreadsArchivedQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelThreadsArchivedPrivateResult> {
+	): Promise<Loose<RESTGetAPIChannelThreadsArchivedPrivateResult>> {
 		return this.rest.get(`/channels/${channelId}/threads/archived/private`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/channel#list-joined-private-archived-threads */
 	listJoinedPrivateArchivedThreads(
 		channelId: string,
-		query?: RESTGetAPIChannelThreadsArchivedQuery,
+		query?: Loose<RESTGetAPIChannelThreadsArchivedQuery>,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIChannelUsersThreadsArchivedResult> {
+	): Promise<Loose<RESTGetAPIChannelUsersThreadsArchivedResult>> {
 		return this.rest.get(`/channels/${channelId}/users/@me/threads/archived/private`, { ...options, query });
 	}
 }

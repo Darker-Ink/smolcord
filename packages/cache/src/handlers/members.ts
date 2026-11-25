@@ -1,3 +1,4 @@
+import type { Loose } from '@smolcord/runtime';
 import type {
 	APIGuildMember,
 	GatewayGuildMemberAddDispatchData,
@@ -11,24 +12,24 @@ import type { Cache } from '../cache.ts';
 import { all, mergeScoped, replaceScoped, then } from './helpers.ts';
 import type { Handlers } from './types.ts';
 
-export const setMember = (cache: Cache<boolean>, guildId: string, member: APIGuildMember) =>
+export const setMember = (cache: Cache<boolean>, guildId: string, member: Loose<APIGuildMember>) =>
 	all([cache.users?.set(member.user.id, member.user), cache.members?.set(guildId, member.user.id, member)]);
 
 export const memberHandlers: Handlers = {
-	GUILD_MEMBER_ADD: (cache, data: GatewayGuildMemberAddDispatchData) => setMember(cache, data.guild_id, data),
-	GUILD_MEMBER_UPDATE: (cache, data: GatewayGuildMemberUpdateDispatchData) =>
+	GUILD_MEMBER_ADD: (cache, data: Loose<GatewayGuildMemberAddDispatchData>) => setMember(cache, data.guild_id, data),
+	GUILD_MEMBER_UPDATE: (cache, data: Loose<GatewayGuildMemberUpdateDispatchData>) =>
 		then(cache.users?.set(data.user.id, data.user), () =>
 			mergeScoped(cache.members, data.guild_id, data.user.id, data as Partial<APIGuildMember>),
 		),
-	GUILD_MEMBER_REMOVE: (cache, data: GatewayGuildMemberRemoveDispatchData) =>
+	GUILD_MEMBER_REMOVE: (cache, data: Loose<GatewayGuildMemberRemoveDispatchData>) =>
 		cache.members?.delete(data.guild_id, data.user.id),
-	GUILD_MEMBERS_CHUNK: (cache, data: GatewayGuildMembersChunkDispatchData) =>
+	GUILD_MEMBERS_CHUNK: (cache, data: Loose<GatewayGuildMembersChunkDispatchData>) =>
 		all([
 			...data.members.map((member) => setMember(cache, data.guild_id, member)),
 			...(data.presences ?? []).map((presence) =>
-				cache.presences?.set(data.guild_id, presence.user.id, presence as GatewayPresenceUpdate),
+				cache.presences?.set(data.guild_id, presence.user.id, presence as Loose<GatewayPresenceUpdate>),
 			),
 		]),
-	PRESENCE_UPDATE: (cache, data: GatewayPresenceUpdateDispatchData) =>
+	PRESENCE_UPDATE: (cache, data: Loose<GatewayPresenceUpdateDispatchData>) =>
 		replaceScoped(cache.presences, data.guild_id, data.user.id, data),
 };

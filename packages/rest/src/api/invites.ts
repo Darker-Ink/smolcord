@@ -7,6 +7,7 @@ import type {
 	RESTPutAPIInviteTargetUsersResult,
 } from 'discord-api-types/v10';
 import type { RawFile } from '../core/rest.ts';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -15,17 +16,21 @@ import type { RouteOptions } from './resource.ts';
  */
 export class InvitesAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/invite#get-invite */
-	get(code: string, query?: RESTGetAPIInviteQuery, options?: RouteOptions): Promise<RESTGetAPIInviteResult> {
+	get(
+		code: string,
+		query?: Loose<RESTGetAPIInviteQuery>,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIInviteResult>> {
 		return this.rest.get(`/invites/${code}`, { ...options, query });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#delete-invite */
-	delete(code: string, options?: RouteOptions): Promise<RESTDeleteAPIInviteResult> {
+	delete(code: string, options?: RouteOptions): Promise<Loose<RESTDeleteAPIInviteResult>> {
 		return this.rest.delete(`/invites/${code}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#get-target-users */
-	getTargetUsers(code: string, options?: RouteOptions): Promise<RESTGetAPIInviteTargetUsersResult> {
+	getTargetUsers(code: string, options?: RouteOptions): Promise<Loose<RESTGetAPIInviteTargetUsersResult>> {
 		return this.rest.get(`/invites/${code}/target-users`, options);
 	}
 
@@ -40,7 +45,11 @@ export class InvitesAPI extends Resource {
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#update-target-users */
-	updateTargetUsers(code: string, file: RawFile, options?: RouteOptions): Promise<RESTPutAPIInviteTargetUsersResult> {
+	updateTargetUsers(
+		code: string,
+		file: RawFile,
+		options?: RouteOptions,
+	): Promise<Loose<RESTPutAPIInviteTargetUsersResult>> {
 		return this.rest.put(`/invites/${code}/target-users`, {
 			...options,
 			files: [{ ...file, key: 'target_users_file' }],
@@ -58,7 +67,10 @@ export class InvitesAPI extends Resource {
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#get-target-users-job-status */
-	getTargetUsersJobStatus(code: string, options?: RouteOptions): Promise<RESTGetAPIInviteTargetUsersJobStatusResult> {
+	getTargetUsersJobStatus(
+		code: string,
+		options?: RouteOptions,
+	): Promise<Loose<RESTGetAPIInviteTargetUsersJobStatusResult>> {
 		return this.rest.get(`/invites/${code}/target-users/job-status`, options);
 	}
 }

@@ -7,6 +7,7 @@ import type {
 	RESTPatchAPIGuildVoiceStateUserJSONBody,
 	RESTPatchAPIGuildVoiceStateUserResult,
 } from 'discord-api-types/v10';
+import type { Loose } from '@smolcord/runtime';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -15,7 +16,7 @@ import type { RouteOptions } from './resource.ts';
  */
 export class VoiceAPI extends Resource {
 	/** @see https://discord.com/developers/docs/resources/voice#list-voice-regions */
-	listRegions(options?: RouteOptions): Promise<RESTGetAPIVoiceRegionsResult> {
+	listRegions(options?: RouteOptions): Promise<Loose<RESTGetAPIVoiceRegionsResult>> {
 		return this.rest.get('/voice/regions', options);
 	}
 
@@ -23,7 +24,7 @@ export class VoiceAPI extends Resource {
 	getCurrentUserState(
 		guildId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildVoiceStateCurrentMemberResult> {
+	): Promise<Loose<RESTGetAPIGuildVoiceStateCurrentMemberResult>> {
 		return this.rest.get(`/guilds/${guildId}/voice-states/@me`, options);
 	}
 
@@ -32,16 +33,16 @@ export class VoiceAPI extends Resource {
 		guildId: string,
 		userId: string,
 		options?: RouteOptions,
-	): Promise<RESTGetAPIGuildVoiceStateUserResult> {
+	): Promise<Loose<RESTGetAPIGuildVoiceStateUserResult>> {
 		return this.rest.get(`/guilds/${guildId}/voice-states/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/voice#modify-current-user-voice-state */
 	editCurrentUserState(
 		guildId: string,
-		body: RESTPatchAPIGuildVoiceStateCurrentMemberJSONBody,
+		body: Loose<RESTPatchAPIGuildVoiceStateCurrentMemberJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildVoiceStateCurrentMemberResult> {
+	): Promise<Loose<RESTPatchAPIGuildVoiceStateCurrentMemberResult>> {
 		return this.rest.patch(`/guilds/${guildId}/voice-states/@me`, { ...options, body });
 	}
 
@@ -49,9 +50,9 @@ export class VoiceAPI extends Resource {
 	editUserState(
 		guildId: string,
 		userId: string,
-		body: RESTPatchAPIGuildVoiceStateUserJSONBody,
+		body: Loose<RESTPatchAPIGuildVoiceStateUserJSONBody>,
 		options?: RouteOptions,
-	): Promise<RESTPatchAPIGuildVoiceStateUserResult> {
+	): Promise<Loose<RESTPatchAPIGuildVoiceStateUserResult>> {
 		return this.rest.patch(`/guilds/${guildId}/voice-states/${userId}`, { ...options, body });
 	}
 }
