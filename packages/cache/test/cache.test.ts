@@ -17,6 +17,9 @@ const guildCreate = {
 	stickers: [],
 	voice_states: [],
 	presences: [],
+	stage_instances: [{ id: 's1', guild_id: 'g1', channel_id: 'c1', topic: 'stage' }],
+	guild_scheduled_events: [],
+	soundboard_sounds: [{ sound_id: 'snd1', name: 'boom', guild_id: 'g1' }],
 };
 
 describe('memory cache', () => {
@@ -29,6 +32,8 @@ describe('memory cache', () => {
 		expect(cache.members!.get('g1', 'u1')?.roles).toEqual(['r1']);
 		expect(cache.users!.get('u1')?.username).toBe('useru1');
 		expect(cache.emojis!.get('g1', 'e1')?.name).toBe('emoji');
+		expect(cache.stageInstances!.get('g1', 's1')?.topic).toBe('stage');
+		expect(cache.soundboardSounds!.get('g1', 'snd1')?.name).toBe('boom');
 	});
 
 	test('update events return the previous value', () => {
