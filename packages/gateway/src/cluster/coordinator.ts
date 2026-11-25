@@ -1,9 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import net from 'node:net';
-import type { IdentifyLimiter } from './identify.ts';
-import { LocalIdentifyLimiter } from './identify.ts';
-import type { GatewayInfo } from './info.ts';
-import { fetchGatewayInfo } from './info.ts';
+import type { IdentifyLimiter } from '../sharding/identify.ts';
+import { LocalIdentifyLimiter } from '../sharding/identify.ts';
+import type { GatewayInfo } from '../sharding/info.ts';
+import { fetchGatewayInfo } from '../sharding/info.ts';
 import { SocketTransport } from './transport.ts';
 import type { Transport } from './transport.ts';
 

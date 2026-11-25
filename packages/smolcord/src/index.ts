@@ -1,4 +1,4 @@
-export * from './client.ts';
+export * from './client/client.ts';
 export * from '@smolcord/cache';
 export * from '@smolcord/constants';
 export * from '@smolcord/gateway';

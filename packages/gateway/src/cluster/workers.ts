@@ -3,8 +3,8 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { Coordinator } from './coordinator.ts';
 import type { CoordinatorOptions, CoordinatorRequest, CoordinatorResponse } from './coordinator.ts';
 import { RemoteIdentifyLimiter } from './coordinator.ts';
-import { range } from './info.ts';
-import type { ShardManagerOptions } from './manager.ts';
+import { range } from '../sharding/info.ts';
+import type { ShardManagerOptions } from '../sharding/manager.ts';
 import { portTransport } from './transport.ts';
 
 export interface SpawnWorkersOptions extends CoordinatorOptions {

@@ -1,8 +1,8 @@
-import { StreamDecompressor } from './decompressor.ts';
-import type { Runtime } from './types.ts';
+import { StreamDecompressor } from '../compression/decompressor.ts';
+import type { Runtime } from '../types.ts';
 
-export const bun: Runtime = {
-	name: 'bun',
+export const node: Runtime = {
+	name: 'node',
 	WebSocket: globalThis.WebSocket,
 	fetch: globalThis.fetch,
 	compression: ['zstd-stream', 'zlib-stream'],

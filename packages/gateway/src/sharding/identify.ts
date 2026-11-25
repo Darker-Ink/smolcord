@@ -1,4 +1,4 @@
-import { sleep } from './util.ts';
+import { sleep } from '../util.ts';
 
 export interface IdentifyLimiter {
 	/**

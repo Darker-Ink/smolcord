@@ -1,11 +1,11 @@
 import { detectRuntime, Emitter } from '@smolcord/runtime';
-import type { SendPayload } from './events.ts';
+import type { SendPayload } from '../events.ts';
 import type { IdentifyLimiter } from './identify.ts';
 import { LocalIdentifyLimiter } from './identify.ts';
 import { fetchGatewayInfo, range, shardIdForGuild } from './info.ts';
 import type { SessionStore } from './session.ts';
-import { Shard } from './shard.ts';
-import type { ShardEvents, ShardOptions } from './shard.ts';
+import { Shard } from '../shard/shard.ts';
+import type { ShardEvents, ShardOptions } from '../shard/shard.ts';
 
 export interface ShardManagerOptions extends Omit<ShardOptions, 'id' | 'total' | 'session'> {
 	/** Shards this manager runs. Defaults to every shard. */

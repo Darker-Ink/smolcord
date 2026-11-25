@@ -1,4 +1,4 @@
-import type { SessionInfo } from './shard.ts';
+import type { SessionInfo } from '../shard/shard.ts';
 
 export interface SessionStore {
 	get(shardId: number): SessionInfo | null | undefined | Promise<SessionInfo | null | undefined>;

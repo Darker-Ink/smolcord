@@ -14,19 +14,20 @@ export interface RawFile {
 	contentType?: string;
 }
 
-export type Query = Record<string, string | number | boolean | null | undefined> | URLSearchParams;
+/** Arrays are sent as repeated keys, `null` and `undefined` values are skipped. */
+export type Query = object | URLSearchParams;
 
 export interface RequestOptions {
 	/** Sent as JSON, or as `payload_json` when there are files. */
 	body?: unknown;
-	files?: RawFile[];
-	query?: Query;
+	files?: RawFile[] | undefined;
+	query?: Query | undefined;
 	/** Audit log reason. */
-	reason?: string;
-	headers?: Record<string, string>;
+	reason?: string | undefined;
+	headers?: Record<string, string> | undefined;
 	/** @default true */
-	auth?: boolean;
-	signal?: AbortSignal;
+	auth?: boolean | undefined;
+	signal?: AbortSignal | undefined;
 }
 
 export interface RESTOptions {
@@ -190,12 +191,16 @@ export class REST extends Emitter<RESTEvents> {
 
 	#url(path: string, query: Query | undefined): string {
 		if (!query) return this.#base + path;
-		const params = query instanceof URLSearchParams ? query : new URLSearchParams();
-		if (!(query instanceof URLSearchParams))
-			for (const key in query) {
-				const value = query[key];
-				if (value !== undefined && value !== null) params.append(key, String(value));
+		let params: URLSearchParams;
+		if (query instanceof URLSearchParams) params = query;
+		else {
+			params = new URLSearchParams();
+			for (const [key, value] of Object.entries(query)) {
+				if (value === undefined || value === null) continue;
+				if (Array.isArray(value)) for (const item of value) params.append(key, String(item));
+				else params.append(key, String(value));
 			}
+		}
 		const search = params.toString();
 		return search ? `${this.#base}${path}?${search}` : this.#base + path;
 	}

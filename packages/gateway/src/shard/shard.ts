@@ -3,9 +3,9 @@ import { decode, encode } from '@smolcord/etf';
 import { detectRuntime, Emitter } from '@smolcord/runtime';
 import type { Compression, Decompressor, Runtime } from '@smolcord/runtime';
 import type { GatewayIdentifyData, GatewayReadyDispatchData } from 'discord-api-types/v10';
-import type { DispatchPayload, SendPayload } from './events.ts';
-import { LocalIdentifyLimiter } from './identify.ts';
-import type { IdentifyLimiter } from './identify.ts';
+import type { DispatchPayload, SendPayload } from '../events.ts';
+import { LocalIdentifyLimiter } from '../sharding/identify.ts';
+import type { IdentifyLimiter } from '../sharding/identify.ts';
 
 export type Encoding = 'json' | 'etf';
 

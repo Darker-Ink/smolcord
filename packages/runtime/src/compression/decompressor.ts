@@ -1,5 +1,5 @@
 import zlib from 'node:zlib';
-import type { Compression, Decompressor } from './types.ts';
+import type { Compression, Decompressor } from '../types.ts';
 
 interface NativeHandle {
 	writeSync(
