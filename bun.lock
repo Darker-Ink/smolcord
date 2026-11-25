@@ -20,6 +20,7 @@
       "name": "@smolcord/cache",
       "version": "0.0.0",
       "dependencies": {
+        "@smolcord/runtime": "workspace:*",
         "discord-api-types": "^0.38.60",
       },
     },
