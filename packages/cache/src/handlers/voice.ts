@@ -4,7 +4,7 @@ import type {
 	APIStageInstance,
 	GatewayVoiceStateUpdateDispatchData,
 } from 'discord-api-types/v10';
-import { replaceScoped, then } from './helpers.ts';
+import { replaceScoped, chain } from './helpers.ts';
 import type { Handlers } from './types.ts';
 
 export const voiceHandlers: Handlers = {
@@ -13,7 +13,7 @@ export const voiceHandlers: Handlers = {
 		const guildId = data.guild_id;
 		if (!states || !guildId) return undefined;
 		if (data.channel_id !== null) return replaceScoped(states, guildId, data.user_id, data);
-		return then(states.delete(guildId, data.user_id), (old) => old);
+		return chain(states.delete(guildId, data.user_id), (old) => old);
 	},
 	STAGE_INSTANCE_CREATE: (cache, data: Loose<APIStageInstance>) =>
 		cache.stageInstances?.set(data.guild_id, data.id, data),

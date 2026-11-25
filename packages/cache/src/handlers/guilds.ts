@@ -6,7 +6,7 @@ import type {
 } from 'discord-api-types/v10';
 import type { Cache, CachedGuild } from '../cache.ts';
 import type { MaybePromise } from '../stores/types.ts';
-import { all, then } from './helpers.ts';
+import { all, chain } from './helpers.ts';
 import { setMember } from './members.ts';
 import type { Handlers } from './types.ts';
 
@@ -72,19 +72,19 @@ export const guildHandlers: Handlers = {
 		const guilds = cache.guilds;
 		if (!guilds) return undefined;
 		const { roles, emojis, stickers, ...guild } = data;
-		return then(guilds.get(data.id), (old) =>
-			then(guilds.set(data.id, (old ? { ...old, ...guild } : guild) as CachedGuild), () => old),
+		return chain(guilds.get(data.id), (old) =>
+			chain(guilds.set(data.id, (old ? { ...old, ...guild } : guild) as CachedGuild), () => old),
 		);
 	},
 	GUILD_DELETE: (cache, data: Loose<GatewayGuildDeleteDispatchData>) => {
 		const guilds = cache.guilds;
 		if (!data.unavailable)
-			return then(guilds?.get(data.id), (old) =>
-				then(all([guilds?.delete(data.id), deleteGuild(cache, data.id)]), () => old),
+			return chain(guilds?.get(data.id), (old) =>
+				chain(all([guilds?.delete(data.id), deleteGuild(cache, data.id)]), () => old),
 			);
 		if (!guilds) return undefined;
-		return then(guilds.get(data.id), (old) =>
-			old ? then(guilds.set(data.id, { ...old, unavailable: true }), () => old) : old,
+		return chain(guilds.get(data.id), (old) =>
+			old ? chain(guilds.set(data.id, { ...old, unavailable: true }), () => old) : old,
 		);
 	},
 };
