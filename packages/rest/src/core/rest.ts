@@ -12,6 +12,8 @@ export interface RawFile {
 	name: string;
 	data: Blob | Uint8Array | string;
 	contentType?: string;
+	/** Form field name. @default `files[index]` */
+	key?: string;
 }
 
 /** Arrays are sent as repeated keys, `null` and `undefined` values are skipped. */
@@ -21,6 +23,8 @@ export interface RequestOptions {
 	/** Sent as JSON, or as `payload_json` when there are files. */
 	body?: unknown;
 	files?: RawFile[] | undefined;
+	/** Send body fields as plain form fields instead of `payload_json`, some upload routes require it. */
+	form?: boolean | undefined;
 	query?: Query | undefined;
 	/** Audit log reason. */
 	reason?: string | undefined;
@@ -171,11 +175,9 @@ export class REST extends Emitter<RESTEvents> {
 
 			if (response.status === 204) return null as T;
 			if (!response.ok) throw await this.#error(response, null, method, url);
-			return (
-				headers.get('content-type')?.startsWith('application/json')
-					? await response.json()
-					: await response.text()
-			) as T;
+			const type = headers.get('content-type') ?? '';
+			if (type.startsWith('application/json')) return (await response.json()) as T;
+			return (type.startsWith('text/') ? await response.text() : await response.arrayBuffer()) as T;
 		}
 	}
 
@@ -224,9 +226,14 @@ export class REST extends Emitter<RESTEvents> {
 					file.data instanceof Blob
 						? file.data
 						: new Blob([file.data], file.contentType ? { type: file.contentType } : {});
-				form.append(`files[${i}]`, data, file.name);
+				form.append(file.key ?? `files[${i}]`, data, file.name);
 			});
-			if (options.body !== undefined) form.append('payload_json', JSON.stringify(options.body));
+			if (options.body !== undefined) {
+				if (options.form)
+					for (const [key, value] of Object.entries(options.body as object))
+						form.append(key, typeof value === 'string' ? value : JSON.stringify(value));
+				else form.append('payload_json', JSON.stringify(options.body));
+			}
 			body = form;
 		} else if (options.body !== undefined) {
 			headers['Content-Type'] = 'application/json';

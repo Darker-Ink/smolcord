@@ -1,6 +1,6 @@
 import type { RawFile, RequestOptions, REST } from '../core/rest.ts';
 
-export type RouteOptions = Pick<RequestOptions, 'reason' | 'signal' | 'headers'>;
+export type RouteOptions = Pick<RequestOptions, 'reason' | 'signal' | 'headers' | 'auth'>;
 
 export interface FileRouteOptions extends RouteOptions {
 	files?: RawFile[];
