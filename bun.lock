@@ -22,6 +22,7 @@
       "dependencies": {
         "@smolcord/constants": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/types": "workspace:*",
         "discord-api-types": "^0.38.60",
       },
     },
@@ -57,6 +58,7 @@
       "dependencies": {
         "@smolcord/constants": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/types": "workspace:*",
         "discord-api-types": "^0.38.60",
       },
     },
@@ -75,7 +77,15 @@
         "@smolcord/gateway": "workspace:*",
         "@smolcord/rest": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/types": "workspace:*",
         "@smolcord/util": "workspace:*",
+        "discord-api-types": "^0.38.60",
+      },
+    },
+    "packages/types": {
+      "name": "@smolcord/types",
+      "version": "0.0.0",
+      "dependencies": {
         "discord-api-types": "^0.38.60",
       },
     },
@@ -97,6 +107,7 @@
         "@smolcord/gateway": "workspace:*",
         "@smolcord/rest": "workspace:*",
         "@smolcord/runtime": "workspace:*",
+        "@smolcord/types": "workspace:*",
         "@smolcord/util": "workspace:*",
         "discord-api-types": "^0.38.60",
         "smolcord": "workspace:*",
@@ -155,6 +166,8 @@
     "@smolcord/runtime": ["@smolcord/runtime@workspace:packages/runtime"],
 
     "@smolcord/scripts": ["@smolcord/scripts@workspace:scripts"],
+
+    "@smolcord/types": ["@smolcord/types@workspace:packages/types"],
 
     "@smolcord/util": ["@smolcord/util@workspace:packages/util"],
 

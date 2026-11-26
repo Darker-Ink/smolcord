@@ -34,6 +34,7 @@
 		"@smolcord/cache": "workspace:*",
 		"discord-api-types": "^0.38.60",
 		"@smolcord/util": "workspace:*",
-		"@smolcord/builders": "workspace:*"
+		"@smolcord/builders": "workspace:*",
+		"@smolcord/types": "workspace:*"
 	}
 }

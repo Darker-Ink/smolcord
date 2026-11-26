@@ -1,0 +1,31 @@
+{
+	"name": "@smolcord/types",
+	"version": "0.0.0",
+	"description": "Types for Discord payloads discord-api-types does not cover yet",
+	"license": "MIT",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"bun": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"src"
+	],
+	"engines": {
+		"node": ">=26",
+		"bun": ">=1.4"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Darker-Ink/smolcord.git",
+		"directory": "packages/types"
+	},
+	"dependencies": {
+		"discord-api-types": "^0.38.60"
+	}
+}
