@@ -13,10 +13,19 @@ export interface GatewayInfo {
 /**
  * @see https://discord.com/developers/docs/events/gateway#get-gateway-bot
  */
-export const fetchGatewayInfo = async (token: string, runtime: Runtime = detectRuntime()): Promise<GatewayInfo> => {
+export interface GatewayInfoOptions {
+	/** Change this to use a proxy or a server that mimics Discord. @default 'https://discord.com/api' */
+	api?: string | undefined;
+	/** @default 10 */
+	version?: number | undefined;
+	runtime?: Runtime | undefined;
+}
+
+export const fetchGatewayInfo = async (token: string, options: GatewayInfoOptions = {}): Promise<GatewayInfo> => {
+	const runtime = options.runtime ?? detectRuntime();
 	let response: Response;
 	for (let attempt = 0; ; attempt++) {
-		response = await runtime.fetch(`${APIBaseURL}/v${APIVersion}/gateway/bot`, {
+		response = await runtime.fetch(`${options.api ?? APIBaseURL}/v${options.version ?? APIVersion}/gateway/bot`, {
 			headers: { Authorization: `Bot ${token}` },
 		});
 		if (response.status !== 429 || attempt === 4) break;

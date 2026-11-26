@@ -96,7 +96,13 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		this.rest =
 			rest instanceof REST
 				? rest
-				: new REST({ ...rest, token: options.token, ...(options.runtime ? { runtime: options.runtime } : {}) });
+				: new REST({
+						...(options.api === undefined ? {} : { api: options.api }),
+						...(options.version === undefined ? {} : { version: options.version }),
+						...(options.runtime ? { runtime: options.runtime } : {}),
+						...rest,
+						token: options.token,
+					});
 		this.api = new API(this.rest);
 		this.cache = cache === false ? null : cache instanceof Cache ? cache : new Cache<Async>(cache);
 		this.gateway = new ShardManager(gateway);

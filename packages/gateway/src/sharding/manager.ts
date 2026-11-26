@@ -22,6 +22,8 @@ export interface ShardManagerOptions extends Omit<ShardOptions, 'id' | 'total' |
 	/** Defaults to Discord's recommended shard count. */
 	totalShards?: number;
 	sessionStore?: SessionStore;
+	/** Base URL used to look up the gateway, change it to use a proxy or a server that mimics Discord. */
+	api?: string;
 }
 
 const FORWARDED_EVENTS = ['ready', 'resumed', 'status', 'close', 'debug', 'error'] as const;
@@ -47,7 +49,7 @@ export class ShardManager extends Emitter<ShardEvents> {
 		let { url, identifyLimiter } = options;
 
 		if (!this.totalShards || !url || !identifyLimiter) {
-			const info = await fetchGatewayInfo(options.token, runtime);
+			const info = await fetchGatewayInfo(options.token, { api: options.api, version: options.version, runtime });
 			this.totalShards ||= info.totalShards;
 			url ??= info.url;
 			identifyLimiter ??= new LocalIdentifyLimiter(info.maxConcurrency);

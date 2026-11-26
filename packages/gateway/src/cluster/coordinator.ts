@@ -28,6 +28,8 @@ export interface CoordinatorOptions {
 	limiter?: IdentifyLimiter;
 	/** Required by TCP clients. */
 	secret?: string;
+	/** Base URL used to look up the gateway. */
+	api?: string;
 }
 
 const digest = (value: string) => createHash('sha256').update(value).digest();
@@ -48,8 +50,9 @@ export class Coordinator {
 	}
 
 	info(): Promise<GatewayInfo> {
-		const { info, token } = this.#options;
-		this.#info ??= typeof info === 'function' ? info() : info ? Promise.resolve(info) : fetchGatewayInfo(token!);
+		const { info, token, api } = this.#options;
+		this.#info ??=
+			typeof info === 'function' ? info() : info ? Promise.resolve(info) : fetchGatewayInfo(token!, { api });
 		return this.#info;
 	}
 
