@@ -3,12 +3,13 @@
 	"private": true,
 	"type": "module",
 	"workspaces": [
-		"packages/*"
+		"packages/*",
+		"examples"
 	],
 	"scripts": {
 		"build": "tsc -b",
 		"clean": "tsc -b --clean",
-		"typecheck": "tsc -b && for p in packages/*/test; do tsc --noEmit -p $p || exit 1; done",
+		"typecheck": "tsc -b && for p in packages/*/test examples; do tsc --noEmit -p $p || exit 1; done",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write .",

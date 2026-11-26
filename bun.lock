@@ -16,6 +16,12 @@
         "typescript-eslint": "^8.74.0",
       },
     },
+    "examples": {
+      "name": "@smolcord/examples",
+      "dependencies": {
+        "smolcord": "workspace:*",
+      },
+    },
     "packages/builders": {
       "name": "@smolcord/builders",
       "version": "0.0.0",
@@ -142,6 +148,8 @@
     "@smolcord/constants": ["@smolcord/constants@workspace:packages/constants"],
 
     "@smolcord/etf": ["@smolcord/etf@workspace:packages/etf"],
+
+    "@smolcord/examples": ["@smolcord/examples@workspace:examples"],
 
     "@smolcord/gateway": ["@smolcord/gateway@workspace:packages/gateway"],
 

@@ -1,0 +1,8 @@
+{
+	"name": "@smolcord/examples",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"smolcord": "workspace:*"
+	}
+}
