@@ -10,6 +10,7 @@ export * from './guild-scheduled-events.ts';
 export * from './guilds.ts';
 export * from './interactions.ts';
 export * from './invites.ts';
+export * from './lobbies.ts';
 export * from './locales.ts';
 export * from './messages.ts';
 export * from './oauth2.ts';
