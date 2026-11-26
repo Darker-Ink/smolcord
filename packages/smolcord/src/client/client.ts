@@ -62,7 +62,7 @@ export type ClientEvents<Async extends boolean = false> = {
 	/** All shards are ready. */
 	ready: [];
 	shardReady: [data: Loose<GatewayReadyDispatchData>, shard: Shard];
-	/** Every guild from a shard's READY has arrived, or stopped arriving. */
+	/** Every guild from a shard's READY has arrived or stopped arriving, or the shard resumed. */
 	shardGuildsReady: [shard: Shard];
 	/** Every shard has received its guilds, the cache is warm. */
 	guildsReady: [];
@@ -108,7 +108,11 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 			this.#trackGuilds(data, shard);
 			this.emit('shardReady', data, shard);
 		});
-		this.gateway.on('resumed', (shard) => this.emit('shardResumed', shard));
+		this.gateway.on('resumed', (shard) => {
+			this.emit('shardResumed', shard);
+			// Resumed sessions don't resend guilds, whatever the cache had is all there is.
+			if (!this.#guildsReadyShards.has(shard) && !this.#pendingGuilds.has(shard)) this.#shardGuildsReady(shard);
+		});
 		this.gateway.on('error', (error, shard) => this.emit('error', error, shard));
 		this.gateway.on('debug', (message, shard) => {
 			if (this.listenerCount('debug') > 0) this.emit('debug', message, shard);
