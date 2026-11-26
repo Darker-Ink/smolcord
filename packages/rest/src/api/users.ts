@@ -1,5 +1,4 @@
 import type {
-	APIGroupDMChannel,
 	RESTDeleteAPICurrentUserApplicationRoleConnectionResult,
 	RESTDeleteAPICurrentUserGuildResult,
 	RESTGetAPICurrentUserApplicationRoleConnectionResult,
@@ -17,6 +16,10 @@ import type {
 	RESTPutAPICurrentUserApplicationRoleConnectionResult,
 } from 'discord-api-types/v10';
 import type { Loose } from '@smolcord/runtime';
+import type {
+	RESTPostAPICurrentUserCreateGroupDMChannelJSONBody,
+	RESTPostAPICurrentUserCreateGroupDMChannelResult,
+} from '@smolcord/types';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -72,7 +75,10 @@ export class UsersAPI extends Resource {
 	}
 
 	/** @see https://discord.com/developers/docs/resources/user#create-group-dm */
-	createGroupDM(body: unknown, options?: RouteOptions): Promise<Loose<APIGroupDMChannel>> {
+	createGroupDM(
+		body: Loose<RESTPostAPICurrentUserCreateGroupDMChannelJSONBody>,
+		options?: RouteOptions,
+	): Promise<Loose<RESTPostAPICurrentUserCreateGroupDMChannelResult>> {
 		return this.rest.post('/users/@me/channels', { ...options, body });
 	}
 

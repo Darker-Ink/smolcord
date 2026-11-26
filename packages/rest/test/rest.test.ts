@@ -69,9 +69,9 @@ describe('requests', () => {
 		expect(decodeURIComponent(seen!.headers['x-audit-log-reason'] as string)).toBe('nuke attempt ✋');
 	});
 
-	test('204 resolves null', async () => {
+	test('204 resolves undefined', async () => {
 		handlers.set('DELETE /channels/1', (_req, res) => res.writeHead(204).end());
-		expect(await rest.delete('/channels/1')).toBeNull();
+		expect(await rest.delete('/channels/1')).toBeUndefined();
 	});
 
 	test('throws DiscordAPIError with the raw errors', async () => {

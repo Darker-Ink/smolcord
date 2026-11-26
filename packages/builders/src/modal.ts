@@ -1,22 +1,12 @@
 import type { Loose } from '@smolcord/runtime';
-import type {
-	APIActionRowComponent,
-	APILabelComponent,
-	APIModalInteractionResponseCallbackData,
-	APITextDisplayComponent,
-	APITextInputComponent,
-} from 'discord-api-types/v10';
+import type { APIModalTopLevelComponent } from '@smolcord/types';
+import type { APIModalInteractionResponseCallbackData } from 'discord-api-types/v10';
 import { Builder, resolve } from './builder.ts';
 import type { Buildable } from './builder.ts';
 
 type Modal = Loose<APIModalInteractionResponseCallbackData>;
 
-/**
- * @see https://discord.com/developers/docs/interactions/receiving-and-responding#interaction-response-object-modal
- */
-export type ModalComponent = Loose<
-	APILabelComponent | APITextDisplayComponent | APIActionRowComponent<APITextInputComponent>
->;
+export type ModalComponent = Loose<APIModalTopLevelComponent>;
 
 /**
  * The data of a modal interaction response.

@@ -173,7 +173,7 @@ export class REST extends Emitter<RESTEvents> {
 				continue;
 			}
 
-			if (response.status === 204) return null as T;
+			if (response.status === 204) return undefined as T;
 			if (!response.ok) throw await this.#error(response, null, method, url);
 			const type = headers.get('content-type') ?? '';
 			if (type.startsWith('application/json')) return (await response.json()) as T;

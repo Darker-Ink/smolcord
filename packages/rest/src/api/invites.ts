@@ -8,6 +8,12 @@ import type {
 } from 'discord-api-types/v10';
 import type { RawFile } from '../core/rest.ts';
 import type { Loose } from '@smolcord/runtime';
+import type {
+	RESTDeleteAPIInviteTargetUserResult,
+	RESTPostAPIInviteTargetUsersBulkJSONBody,
+	RESTPostAPIInviteTargetUsersBulkResult,
+	RESTPutAPIInviteTargetUserResult,
+} from '@smolcord/types';
 import { Resource } from './resource.ts';
 import type { RouteOptions } from './resource.ts';
 
@@ -35,12 +41,16 @@ export class InvitesAPI extends Resource {
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#add-target-user */
-	addTargetUser(code: string, userId: string, options?: RouteOptions): Promise<unknown> {
+	addTargetUser(code: string, userId: string, options?: RouteOptions): Promise<RESTPutAPIInviteTargetUserResult> {
 		return this.rest.put(`/invites/${code}/target-users/${userId}`, options);
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#remove-target-user */
-	removeTargetUser(code: string, userId: string, options?: RouteOptions): Promise<unknown> {
+	removeTargetUser(
+		code: string,
+		userId: string,
+		options?: RouteOptions,
+	): Promise<RESTDeleteAPIInviteTargetUserResult> {
 		return this.rest.delete(`/invites/${code}/target-users/${userId}`, options);
 	}
 
@@ -57,12 +67,20 @@ export class InvitesAPI extends Resource {
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#bulk-add-target-users */
-	bulkAddTargetUsers(code: string, body: unknown, options?: RouteOptions): Promise<unknown> {
+	bulkAddTargetUsers(
+		code: string,
+		body: Loose<RESTPostAPIInviteTargetUsersBulkJSONBody>,
+		options?: RouteOptions,
+	): Promise<RESTPostAPIInviteTargetUsersBulkResult> {
 		return this.rest.post(`/invites/${code}/target-users/bulk-add`, { ...options, body });
 	}
 
 	/** @see https://discord.com/developers/docs/resources/invite#bulk-delete-target-users */
-	bulkDeleteTargetUsers(code: string, body: unknown, options?: RouteOptions): Promise<unknown> {
+	bulkDeleteTargetUsers(
+		code: string,
+		body: Loose<RESTPostAPIInviteTargetUsersBulkJSONBody>,
+		options?: RouteOptions,
+	): Promise<RESTPostAPIInviteTargetUsersBulkResult> {
 		return this.rest.post(`/invites/${code}/target-users/bulk-delete`, { ...options, body });
 	}
 
