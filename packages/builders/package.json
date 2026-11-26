@@ -1,0 +1,33 @@
+{
+	"name": "@smolcord/builders",
+	"version": "0.0.0",
+	"description": "Builders for embeds, components and modals",
+	"license": "MIT",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"bun": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"src"
+	],
+	"engines": {
+		"node": ">=26",
+		"bun": ">=1.4"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Darker-Ink/smolcord.git",
+		"directory": "packages/builders"
+	},
+	"dependencies": {
+		"@smolcord/constants": "workspace:*",
+		"@smolcord/runtime": "workspace:*",
+		"discord-api-types": "^0.38.60"
+	}
+}
