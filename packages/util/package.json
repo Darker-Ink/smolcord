@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"description": "Helpers for raw Discord payloads",
 	"license": "MIT",
+	"homepage": "https://github.com/Darker-Ink/smolcord",
+	"bugs": {
+		"url": "https://github.com/Darker-Ink/smolcord/issues"
+	},
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -28,5 +32,8 @@
 	"dependencies": {
 		"@smolcord/constants": "workspace:*",
 		"discord-api-types": "^0.38.60"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

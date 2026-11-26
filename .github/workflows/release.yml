@@ -1,0 +1,51 @@
+name: Release
+
+on:
+    release:
+        types: [published]
+
+permissions:
+    contents: read
+    id-token: write
+
+concurrency: release
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 26
+                  registry-url: https://registry.npmjs.org
+            - run: bun install --frozen-lockfile
+            - run: bun run typecheck
+            - run: bun run lint
+            - run: bun test
+
+            - name: Set versions
+              env:
+                  TAG: ${{ github.event.release.tag_name }}
+              run: bun .github/prepare-release.ts "$TAG" > "$RUNNER_TEMP/publish-order"
+            - run: bun run build
+
+            # Staged releases wait for a maintainer to approve them with 2FA on npmjs.com or with `npm stage approve`.
+            # Set the NPM_PUBLISH_MODE repository variable to `publish` to release straight away instead.
+            - name: Publish
+              env:
+                  MODE: ${{ vars.NPM_PUBLISH_MODE || 'stage' }}
+                  DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
+              run: |
+                  while read -r dir; do
+                      echo "::group::$dir"
+                      if [ "$MODE" = publish ]; then
+                          (cd "$dir" && npm publish --tag "$DIST_TAG")
+                      else
+                          (cd "$dir" && npm stage publish --tag "$DIST_TAG")
+                      fi
+                      echo "::endgroup::"
+                  done < "$RUNNER_TEMP/publish-order"

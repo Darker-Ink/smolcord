@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"description": "Types for Discord payloads discord-api-types does not cover yet",
 	"license": "MIT",
+	"homepage": "https://github.com/Darker-Ink/smolcord",
+	"bugs": {
+		"url": "https://github.com/Darker-Ink/smolcord/issues"
+	},
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -27,5 +31,8 @@
 	},
 	"dependencies": {
 		"discord-api-types": "^0.38.60"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"description": "Discord REST client",
 	"license": "MIT",
+	"homepage": "https://github.com/Darker-Ink/smolcord",
+	"bugs": {
+		"url": "https://github.com/Darker-Ink/smolcord/issues"
+	},
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -30,5 +34,8 @@
 		"@smolcord/runtime": "workspace:*",
 		"discord-api-types": "^0.38.60",
 		"@smolcord/types": "workspace:*"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

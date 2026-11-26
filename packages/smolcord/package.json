@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"description": "A smol Discord library",
 	"license": "MIT",
+	"homepage": "https://github.com/Darker-Ink/smolcord",
+	"bugs": {
+		"url": "https://github.com/Darker-Ink/smolcord/issues"
+	},
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -36,5 +40,8 @@
 		"@smolcord/util": "workspace:*",
 		"@smolcord/builders": "workspace:*",
 		"@smolcord/types": "workspace:*"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

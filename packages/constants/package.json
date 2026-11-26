@@ -3,6 +3,10 @@
 	"version": "0.0.0",
 	"description": "Discord API constants",
 	"license": "MIT",
+	"homepage": "https://github.com/Darker-Ink/smolcord",
+	"bugs": {
+		"url": "https://github.com/Darker-Ink/smolcord/issues"
+	},
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
@@ -24,5 +28,8 @@
 		"type": "git",
 		"url": "git+https://github.com/Darker-Ink/smolcord.git",
 		"directory": "packages/constants"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }
