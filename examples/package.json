@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"dependencies": {
-		"smolcord": "workspace:*"
+		"smolcord": "workspace:*",
+		"discord-api-types": "^0.38.60"
 	}
 }

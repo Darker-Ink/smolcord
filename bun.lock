@@ -19,6 +19,7 @@
     "examples": {
       "name": "@smolcord/examples",
       "dependencies": {
+        "discord-api-types": "^0.38.60",
         "smolcord": "workspace:*",
       },
     },
