@@ -27,6 +27,18 @@ so the server costs next to nothing. Every library connects to it the same way i
 | etf+zlib  | n/a        | 43,580 | 7,411    | 72,736       | 137,749               | 123,268         | 114,443                    | 137,921              | 131,891        |
 | etf+zstd  | n/a        | n/a    | n/a      | n/a          | 137,303               | 128,176         | 126,677                    | 128,204              | 119,453        |
 
+## Same work as tiny-discord
+
+tiny-discord parses and emits, nothing else. smolcord's client does the same with `cache: false`, the difference in the main
+table is the cache. Median of 5 runs, the machine varies by about 10% between runs.
+
+| node               | tiny-discord | smolcord cache off | smolcord shard | smolcord default cache |
+| ------------------ | ------------ | ------------------ | -------------- | ---------------------- |
+| guilds json        | 3,615        | 3,528              | 3,810          | 1,750                  |
+| guilds json+zlib   | 4,155        | 4,324              | 4,741          | 2,025                  |
+| messages json      | 189,347      | 189,468            | 193,936        | 170,438                |
+| messages json+zlib | 212,762      | 204,880            | 228,059        | 210,161                |
+
 ## Dropping events nobody wants
 
 Discord always starts a dispatch with `{"t":"NAME","s":1,"op":0,`, so with JSON the client reads the event name and sequence

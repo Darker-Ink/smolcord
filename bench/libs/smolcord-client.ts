@@ -9,6 +9,7 @@ const client = new Client({
 	encoding: config.encoding,
 	compression: config.compress === 'none' ? null : config.compress,
 	order: process.env.ORDER === 'emit-first' ? 'emit-first' : 'cache-first',
+	...(process.env.CACHE === 'false' ? { cache: false as const } : {}),
 });
 client.on(target, tick);
 await client.connect();

@@ -21,7 +21,19 @@ const LIBRARIES: Library[] = [
 	{ name: 'smolcord emit-first (node)', file: 'smolcord-client', runtime: 'node', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (node)', file: 'smolcord-shard', runtime: 'node' },
 	{ name: 'smolcord ignoring messages (node)', file: 'smolcord-skip', runtime: 'node' },
+	{
+		name: 'smolcord no cache (node)',
+		file: 'smolcord-client',
+		runtime: 'node',
+		env: { ORDER: 'emit-first', CACHE: 'false' },
+	},
 	{ name: 'smolcord (bun)', file: 'smolcord-client', runtime: 'bun' },
+	{
+		name: 'smolcord no cache (bun)',
+		file: 'smolcord-client',
+		runtime: 'bun',
+		env: { ORDER: 'emit-first', CACHE: 'false' },
+	},
 	{ name: 'smolcord ignoring messages (bun)', file: 'smolcord-skip', runtime: 'bun' },
 	{ name: 'smolcord emit-first (bun)', file: 'smolcord-client', runtime: 'bun', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (bun)', file: 'smolcord-shard', runtime: 'bun' },
@@ -44,8 +56,15 @@ const scenarios = (process.argv[2]?.split(',') ?? ['guilds', 'messages']) as (ke
 const only = process.argv[3]?.split(',');
 const libraries = only ? LIBRARIES.filter((lib) => only.includes(lib.file)) : LIBRARIES;
 const output = process.env.OUTPUT ?? 'results.md';
+const configs = process.env.CONFIGS
+	? CONFIGS.filter((config) => process.env.CONFIGS!.split(',').includes(config.label))
+	: CONFIGS;
 
-const env = { ...process.env, NODE_TLS_REJECT_UNAUTHORIZED: '0', NODE_NO_WARNINGS: '1' };
+const env: Record<string, string | undefined> = {
+	...process.env,
+	NODE_TLS_REJECT_UNAUTHORIZED: '0',
+	NODE_NO_WARNINGS: '1',
+};
 for (const key of ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy']) delete env[key];
 
 const exec = (command: string, args: string[], extra: Record<string, string>, timeout: number) =>
@@ -85,7 +104,7 @@ for (const scenario of scenarios) {
 	const count = COUNTS[scenario];
 	const stop = await startServer(scenario, count);
 	results[scenario] = {};
-	for (const config of CONFIGS)
+	for (const config of configs)
 		for (const lib of libraries) {
 			const rates: number[] = [];
 			let note = '';
@@ -131,7 +150,7 @@ for (const scenario of scenarios) {
 const table = (scenario: string) => {
 	const header = `| ${scenario} | ${libraries.map((lib) => lib.name).join(' | ')} |`;
 	const divider = `|${'---|'.repeat(libraries.length + 1)}`;
-	const rows = CONFIGS.map(
+	const rows = configs.map(
 		(config) =>
 			`| ${config.label} | ${libraries.map((lib) => results[scenario]?.[config.label]?.[lib.name] ?? '').join(' | ')} |`,
 	);

@@ -11,15 +11,17 @@ if (config.encoding === 'json') {
 	};
 }
 const { default: Eris } = await import('eris');
+type ErisClient = { on(event: string, listener: () => void): void; connect(): Promise<void> };
+const ErisClass = Eris as unknown as new (token: string, options: Record<string, unknown>) => ErisClient;
 if (config.compress === 'zstd-stream') {
 	console.log(JSON.stringify({ error: 'unsupported' }));
 	process.exit(0);
 }
-const client = new Eris(`Bot ${config.token}`, {
+const client = new ErisClass(`Bot ${config.token}`, {
 	intents: 513,
 	compress: config.compress === 'zlib-stream',
 	rest: { domain: '127.0.0.1' },
 	maxShards: 'auto',
-} as ConstructorParameters<typeof Eris>[1]);
+});
 client.on(target === 'GUILD_CREATE' ? 'guildCreate' : 'messageCreate', tick);
 await client.connect();
