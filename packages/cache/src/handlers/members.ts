@@ -12,8 +12,11 @@ import type { Cache } from '../cache.ts';
 import { all, mergeScoped, replaceScoped, chain } from './helpers.ts';
 import type { Handlers } from './types.ts';
 
-export const setMember = (cache: Cache<boolean>, guildId: string, member: Loose<APIGuildMember>) =>
-	all([cache.users?.set(member.user.id, member.user), cache.members?.set(guildId, member.user.id, member)]);
+export const setMember = (cache: Cache<boolean>, guildId: string, member: Loose<APIGuildMember>) => {
+	const user = cache.users?.set(member.user.id, member.user);
+	const stored = cache.members?.set(guildId, member.user.id, member);
+	return user instanceof Promise || stored instanceof Promise ? Promise.all([user, stored]) : undefined;
+};
 
 export const memberHandlers: Handlers = {
 	GUILD_MEMBER_ADD: (cache, data: Loose<GatewayGuildMemberAddDispatchData>) => setMember(cache, data.guild_id, data),

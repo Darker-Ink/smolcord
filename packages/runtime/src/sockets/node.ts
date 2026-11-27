@@ -18,7 +18,10 @@ export class NodeSocket implements GatewaySocket {
 	#handlers: SocketHandlers;
 	#key = randomBytes(16).toString('base64');
 	#state: 'connecting' | 'open' | 'closed' = 'connecting';
-	#buffer: Buffer | null = null;
+	/** Chunks of a frame that hasn't fully arrived yet, joined once it has. */
+	#chunks: Buffer[] = [];
+	#queued = 0;
+	#needed = 0;
 	#fragments: Buffer[] = [];
 	#fragmentOpcode = 0;
 	#closeCode = 1006;
@@ -80,13 +83,20 @@ export class NodeSocket implements GatewaySocket {
 	}
 
 	#onData(chunk: Buffer): void {
-		let data = this.#buffer ? Buffer.concat([this.#buffer, chunk]) : chunk;
-		this.#buffer = null;
+		this.#queued += chunk.length;
+		if (this.#chunks.length > 0) {
+			this.#chunks.push(chunk);
+			if (this.#queued < this.#needed) return;
+		}
+		let data = this.#chunks.length > 0 ? Buffer.concat(this.#chunks, this.#queued) : chunk;
+		this.#chunks = [];
+		this.#queued = 0;
+		this.#needed = 0;
 
 		if (this.#state === 'connecting') {
 			const end = data.indexOf(HEADER_END);
 			if (end === -1) {
-				this.#buffer = data;
+				this.#keep(data, 0);
 				return;
 			}
 			if (!this.#handshake(data.toString('latin1', 0, end))) return;
@@ -111,14 +121,23 @@ export class NodeSocket implements GatewaySocket {
 				header = 10;
 			}
 			if (second & 0x80) header += 4;
-			if (available < header + length) break;
+			if (available < header + length) {
+				this.#needed = header + length;
+				break;
+			}
 
 			const start = offset + header;
 			offset = start + length;
 			this.#onFrame(first & 0x80, first & 0x0f, data.subarray(start, offset));
 		}
 
-		if (offset < data.length && this.#state !== 'closed') this.#buffer = data.subarray(offset);
+		if (offset < data.length && this.#state !== 'closed') this.#keep(data.subarray(offset), this.#needed);
+	}
+
+	#keep(rest: Buffer, needed: number): void {
+		this.#chunks = [rest];
+		this.#queued = rest.length;
+		this.#needed = needed;
 	}
 
 	#handshake(response: string): boolean {
