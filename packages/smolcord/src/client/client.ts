@@ -71,7 +71,14 @@ export type ClientEvents<Async extends boolean = false> = {
 	error: [error: unknown, shard?: Shard];
 };
 
-export interface ClientOptions<Async extends boolean = false> extends ShardManagerOptions {
+export interface ClientOptions<Async extends boolean = false> extends Omit<ShardManagerOptions, 'onDispatch'> {
+	/**
+	 * `emit-first` runs your listeners before the cache is updated: reactions go out sooner and the cache still
+	 * holds the old state while your listener runs synchronously, but `previous` is always undefined.
+	 * `cache-first` updates the cache first and hands you the replaced value as `previous`.
+	 * @default 'cache-first'
+	 */
+	order?: 'cache-first' | 'emit-first';
 	rest?: REST | Omit<RESTOptions, 'token'>;
 	/** `false` disables caching. */
 	cache?: Cache<Async> | CacheOptions<Async> | false;
@@ -81,6 +88,7 @@ export interface ClientOptions<Async extends boolean = false> extends ShardManag
 
 export class Client<Async extends boolean = false> extends Emitter<ClientEvents<Async>> {
 	#guildsReadyTimeout: number;
+	#emitFirst: boolean;
 	#pendingGuilds = new Map<Shard, { ids: Set<string>; timer: ReturnType<typeof setTimeout> | null }>();
 	#guildsReadyShards = new Set<Shard>();
 
@@ -91,7 +99,8 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 
 	constructor(options: ClientOptions<Async>) {
 		super();
-		const { rest, cache, guildsReadyTimeout = 15_000, ...gateway } = options;
+		const { rest, cache, guildsReadyTimeout = 15_000, order = 'cache-first', ...gateway } = options;
+		this.#emitFirst = order === 'emit-first';
 		this.#guildsReadyTimeout = guildsReadyTimeout;
 		this.rest =
 			rest instanceof REST
@@ -105,10 +114,11 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 					});
 		this.api = new API(this.rest);
 		this.cache = cache === false ? null : cache instanceof Cache ? cache : new Cache<Async>(cache);
-		this.gateway = new ShardManager(gateway);
-
-		this.gateway.on('dispatch', (payload, shard) => {
-			this.#dispatch(payload, shard);
+		this.gateway = new ShardManager({
+			...gateway,
+			onDispatch: (payload, shard) => {
+				this.#dispatch(payload, shard);
+			},
 		});
 		this.gateway.on('ready', (data, shard) => {
 			this.#trackGuilds(data, shard);
@@ -181,9 +191,21 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 	}
 
 	#dispatch(payload: DispatchPayload, shard: Shard): void {
-		const previous = this.cache?.handle(payload);
+		const emitter = this as unknown as { emit(event: string, a: unknown, b: unknown, c?: unknown): boolean };
 		if (payload.t === 'GUILD_CREATE' && this.#pendingGuilds.size > 0) this.#guildArrived(shard, payload.d.id);
-		if (this.listenerCount('dispatch') > 0) this.emit('dispatch', payload, shard);
-		(this.emit as (event: string, ...args: unknown[]) => boolean)(payload.t, payload.d, shard, previous);
+
+		if (this.#emitFirst) {
+			try {
+				emitter.emit('dispatch', payload, shard);
+				emitter.emit(payload.t, payload.d, shard, undefined);
+			} finally {
+				this.cache?.handle(payload);
+			}
+			return;
+		}
+
+		const previous = this.cache?.handle(payload);
+		emitter.emit('dispatch', payload, shard);
+		emitter.emit(payload.t, payload.d, shard, previous);
 	}
 }

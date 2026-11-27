@@ -46,6 +46,8 @@ export interface ShardOptions {
 	identifyLimiter?: IdentifyLimiter;
 	/** A previous session to resume instead of identifying. */
 	session?: SessionInfo | null;
+	/** Called for every dispatch before the `dispatch` event, skips the emitter for whoever owns the shard. */
+	onDispatch?: (payload: DispatchPayload, shard: Shard) => void;
 }
 
 export interface ShardEvents {
@@ -291,6 +293,7 @@ export class Shard extends Emitter<ShardEvents> {
 					this.#connected();
 					this.emit('resumed', this);
 				}
+				this.#options.onDispatch?.(payload as DispatchPayload, this);
 				this.emit('dispatch', payload as DispatchPayload, this);
 				return;
 			}

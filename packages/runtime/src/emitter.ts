@@ -39,7 +39,11 @@ export class Emitter<Events extends EventMap<Events>> {
 			if (event === 'error') throw args[0];
 			return false;
 		}
-		for (const listener of listeners) listener(...args);
+		// Calling with a fixed arity avoids spreading the arguments for every listener, emit is on the hot path.
+		const call = listeners as unknown as ((a?: unknown, b?: unknown, c?: unknown) => unknown)[];
+		const [a, b, c] = args;
+		if (args.length <= 3) for (const listener of call) listener(a, b, c);
+		else for (const listener of listeners) listener(...args);
 		return true;
 	}
 

@@ -134,11 +134,14 @@ export class ShardManager extends Emitter<ShardEvents> {
 			total: this.totalShards,
 			identifyLimiter,
 			session: (await store?.get(id)) ?? null,
+			onDispatch: (payload, source) => {
+				this.#options.onDispatch?.(payload, source);
+				this.emit('dispatch', payload, source);
+			},
 			...(url === undefined ? {} : { url }),
 		});
 		this.shards.set(id, shard);
 
-		shard.on('dispatch', (payload, source) => this.emit('dispatch', payload, source));
 		for (const event of FORWARDED_EVENTS)
 			shard.on(event, (...args: unknown[]) => this.emit(event, ...(args as ShardEvents[typeof event])));
 		if (store) {
