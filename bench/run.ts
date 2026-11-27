@@ -9,6 +9,7 @@ interface Library {
 	file: string;
 	runtime: 'node' | 'bun';
 	env?: Record<string, string>;
+	args?: string[];
 }
 
 const LIBRARIES: Library[] = [
@@ -19,7 +20,15 @@ const LIBRARIES: Library[] = [
 	{ name: 'smolcord (node)', file: 'smolcord-client', runtime: 'node' },
 	{ name: 'smolcord emit-first (node)', file: 'smolcord-client', runtime: 'node', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (node)', file: 'smolcord-shard', runtime: 'node' },
+	{
+		name: 'smolcord bigger young gen (node)',
+		file: 'smolcord-client',
+		runtime: 'node',
+		args: ['--max-semi-space-size=64'],
+	},
+	{ name: 'smolcord ignoring messages (node)', file: 'smolcord-skip', runtime: 'node' },
 	{ name: 'smolcord (bun)', file: 'smolcord-client', runtime: 'bun' },
+	{ name: 'smolcord ignoring messages (bun)', file: 'smolcord-skip', runtime: 'bun' },
 	{ name: 'smolcord emit-first (bun)', file: 'smolcord-client', runtime: 'bun', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (bun)', file: 'smolcord-shard', runtime: 'bun' },
 ];
@@ -88,7 +97,9 @@ for (const scenario of scenarios) {
 			let note = '';
 			for (let run = 0; run < RUNS; run++) {
 				const [command, args] =
-					lib.runtime === 'bun' ? ['bun', [`libs/${lib.file}.ts`]] : [NODE, [`libs/${lib.file}.ts`]];
+					lib.runtime === 'bun'
+						? ['bun', [`libs/${lib.file}.ts`]]
+						: [NODE, [...(lib.args ?? []), `libs/${lib.file}.ts`]];
 				const output = await exec(
 					command,
 					args as string[],

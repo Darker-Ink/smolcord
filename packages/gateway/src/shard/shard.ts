@@ -14,6 +14,7 @@ import type {
 import type { DispatchPayload, SendPayload } from '../events.ts';
 import { LocalIdentifyLimiter } from '../sharding/identify.ts';
 import type { IdentifyLimiter } from '../sharding/identify.ts';
+import { peekBytes, peekText } from './peek.ts';
 import { requestChannelInfo, requestGuildMembers, requestSoundboardSounds } from './requests.ts';
 import type { GuildMembersResult, RequestGuildMembersOptions } from './requests.ts';
 
@@ -48,6 +49,11 @@ export interface ShardOptions {
 	session?: SessionInfo | null;
 	/** Called for every dispatch before the `dispatch` event, skips the emitter for whoever owns the shard. */
 	onDispatch?: (payload: DispatchPayload, shard: Shard) => void;
+	/**
+	 * Dispatches this returns false for are dropped before being parsed, only the sequence is kept.
+	 * Only works for JSON, READY and RESUMED are always parsed.
+	 */
+	filter?: (event: string) => boolean;
 }
 
 export interface ShardEvents {
@@ -257,15 +263,20 @@ export class Shard extends Emitter<ShardEvents> {
 
 	#onMessage(data: string | Uint8Array): void {
 		let payload: ReceivePayload;
+		const filter = this.#options.filter;
 		try {
 			if (this.#decompressor) {
 				const message = this.#decompressor.push(data as Uint8Array);
 				if (message === null) return;
-				payload = (
-					this.encoding === 'json' ? JSON.parse(textDecoder.decode(message)) : decode(message)
-				) as ReceivePayload;
-			} else if (typeof data === 'string') payload = JSON.parse(data) as ReceivePayload;
-			else payload = decode(data) as ReceivePayload;
+				if (this.encoding === 'etf') payload = decode(message) as ReceivePayload;
+				else {
+					if (filter && this.#skip(peekBytes(message), filter)) return;
+					payload = JSON.parse(textDecoder.decode(message)) as ReceivePayload;
+				}
+			} else if (typeof data === 'string') {
+				if (filter && this.#skip(peekText(data), filter)) return;
+				payload = JSON.parse(data) as ReceivePayload;
+			} else payload = decode(data) as ReceivePayload;
 		} catch (error) {
 			this.emit('error', error, this);
 			this.#reconnect();
@@ -277,6 +288,12 @@ export class Shard extends Emitter<ShardEvents> {
 		} catch (error) {
 			this.emit('error', error, this);
 		}
+	}
+
+	#skip(peeked: { t: string; s: number } | null, filter: (event: string) => boolean): boolean {
+		if (peeked === null || peeked.t === 'READY' || peeked.t === 'RESUMED' || filter(peeked.t)) return false;
+		this.#sequence = peeked.s;
+		return true;
 	}
 
 	#handle(payload: ReceivePayload): void {

@@ -21,7 +21,8 @@ interface Connection {
 	started: boolean;
 }
 
-const dispatch = (t: string, s: number, d: unknown) => ({ op: 0, t, s, d });
+// Same field order as Discord.
+const dispatch = (t: string, s: number, d: unknown) => ({ t, s, op: 0, d });
 
 // Exactly what Discord sends, some libraries only parse a bare `application/json`.
 const json = (data: unknown) => new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
@@ -37,6 +38,8 @@ const payloads = (() => {
 				? dispatch('GUILD_CREATE', seq++, guild())
 				: dispatch('MESSAGE_CREATE', seq++, message()),
 		);
+	// Lets runners that ignore the flood know when it's over.
+	list.push(dispatch('BENCH_END', seq++, {}));
 	return list;
 })();
 

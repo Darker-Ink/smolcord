@@ -71,7 +71,10 @@ export type ClientEvents<Async extends boolean = false> = {
 	error: [error: unknown, shard?: Shard];
 };
 
-export interface ClientOptions<Async extends boolean = false> extends Omit<ShardManagerOptions, 'onDispatch'> {
+export interface ClientOptions<Async extends boolean = false> extends Omit<
+	ShardManagerOptions,
+	'onDispatch' | 'filter'
+> {
 	/**
 	 * `emit-first` runs your listeners before the cache is updated: reactions go out sooner and the cache still
 	 * holds the old state while your listener runs synchronously, but `previous` is always undefined.
@@ -119,6 +122,7 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 			onDispatch: (payload, shard) => {
 				this.#dispatch(payload, shard);
 			},
+			filter: (event) => this.#wants(event),
 		});
 		this.gateway.on('ready', (data, shard) => {
 			this.#trackGuilds(data, shard);
@@ -188,6 +192,16 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 		this.#guildsReadyShards.add(shard);
 		this.emit('shardGuildsReady', shard);
 		if (this.#guildsReadyShards.size === this.gateway.shards.size) this.emit('guildsReady');
+	}
+
+	/** Events nothing listens to or caches are dropped by the shard before being parsed. */
+	#wants(event: string): boolean {
+		return (
+			event === 'GUILD_CREATE' ||
+			this.listenerCount(event as keyof ClientEvents<Async>) > 0 ||
+			this.listenerCount('dispatch') > 0 ||
+			(this.cache?.wants(event) ?? false)
+		);
 	}
 
 	#dispatch(payload: DispatchPayload, shard: Shard): void {

@@ -27,6 +27,18 @@ so the server costs next to nothing. Every library connects to it the same way i
 | etf+zlib  | n/a        | 43,580 | 7,411    | 72,736       | 137,749               | 123,268         | 114,443                    | 137,921              | 131,891        |
 | etf+zstd  | n/a        | n/a    | n/a      | n/a          | 137,303               | 128,176         | 126,677                    | 128,204              | 119,453        |
 
+## Dropping events nobody wants
+
+Discord always starts a dispatch with `{"t":"NAME","s":1,"op":0,`, so with JSON the client reads the event name and sequence
+straight from the bytes and drops events nothing listens to or caches without parsing them. A bot ignoring a message flood,
+like an anti-nuke bot during a raid (`smolcord-skip`):
+
+| messages  | smolcord listening (node) | smolcord ignoring (node) | smolcord listening (bun) | smolcord ignoring (bun) |
+| --------- | ------------------------- | ------------------------ | ------------------------ | ----------------------- |
+| json      | 192,956                   | 457,434                  | 194,468                  | 383,594                 |
+| json+zlib | 189,916                   | 1,008,715                | 191,893                  | 497,842                 |
+| json+zstd | 228,477                   | 1,173,880                | 216,287                  | 647,573                 |
+
 Install the comparison libraries and run it with:
 
 ```bash

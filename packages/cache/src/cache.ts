@@ -143,6 +143,39 @@ export class Cache<Async extends boolean = false> {
 					Async
 				>,
 		);
+
+		const unused: [unknown, string[]][] = [
+			[this.messages, ['MESSAGE_CREATE', 'MESSAGE_UPDATE', 'MESSAGE_DELETE', 'MESSAGE_DELETE_BULK']],
+			[this.presences, ['PRESENCE_UPDATE']],
+			[this.voiceStates, ['VOICE_STATE_UPDATE']],
+			[this.stageInstances, ['STAGE_INSTANCE_CREATE', 'STAGE_INSTANCE_UPDATE', 'STAGE_INSTANCE_DELETE']],
+			[
+				this.scheduledEvents,
+				['GUILD_SCHEDULED_EVENT_CREATE', 'GUILD_SCHEDULED_EVENT_UPDATE', 'GUILD_SCHEDULED_EVENT_DELETE'],
+			],
+			[this.emojis, ['GUILD_EMOJIS_UPDATE']],
+			[this.stickers, ['GUILD_STICKERS_UPDATE']],
+			[this.roles, ['GUILD_ROLE_CREATE', 'GUILD_ROLE_UPDATE', 'GUILD_ROLE_DELETE']],
+			[
+				this.soundboardSounds,
+				[
+					'GUILD_SOUNDBOARD_SOUND_CREATE',
+					'GUILD_SOUNDBOARD_SOUND_UPDATE',
+					'GUILD_SOUNDBOARD_SOUND_DELETE',
+					'GUILD_SOUNDBOARD_SOUNDS_UPDATE',
+					'SOUNDBOARD_SOUNDS',
+				],
+			],
+		];
+		for (const [store, events] of unused)
+			if (store === null) for (const event of events) this.handlers[event] = undefined;
+	}
+
+	/**
+	 * Whether a dispatch changes anything in this cache, handlers for resources that are turned off are removed.
+	 */
+	wants(event: string): boolean {
+		return this.handlers[event] !== undefined;
 	}
 
 	/**

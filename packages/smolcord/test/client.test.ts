@@ -37,6 +37,7 @@ const dispatches = [
 	},
 	{ t: 'GUILD_ROLE_UPDATE', d: { guild_id: '10', role: role('new') } },
 	{ t: 'SOMETHING_DISCORD_ADDED_LATER', d: { hello: true } },
+	{ t: 'TYPING_START', d: { channel_id: '30', user_id: '2' } },
 ];
 
 const server = Bun.serve({
@@ -49,7 +50,10 @@ const server = Bun.serve({
 		},
 		message(ws, message) {
 			if ((JSON.parse(String(message)) as { op: number }).op !== 2) return;
-			dispatches.forEach((dispatch, i) => ws.send(JSON.stringify({ op: 0, s: i + 1, ...dispatch })));
+			// Same field order as Discord, which lets unwanted events be skipped without parsing.
+			dispatches.forEach((dispatch, i) =>
+				ws.send(JSON.stringify({ t: dispatch.t, s: i + 1, op: 0, d: dispatch.d })),
+			);
 		},
 	},
 });
@@ -105,6 +109,41 @@ describe('client against a custom gateway', () => {
 		await client.connect();
 		expect(await unknown).toEqual({ hello: true });
 		expect(await ready).toBe(true);
+		await client.destroy();
+	});
+
+	test('drops events nothing wants but keeps the sequence', async () => {
+		const client = connect();
+		const seen: string[] = [];
+		const done = new Promise((resolve) => {
+			(client as unknown as { on(event: string, listener: (data: unknown) => void): void }).on(
+				'SOMETHING_DISCORD_ADDED_LATER',
+				resolve,
+			);
+		});
+		const shard = () => [...client.gateway.shards.values()][0]!;
+		const original = JSON.parse;
+		JSON.parse = ((text: string, ...rest: []) => {
+			if (text.includes('TYPING_START')) seen.push('parsed typing');
+			return original(text, ...rest) as unknown;
+		}) as typeof JSON.parse;
+		try {
+			await client.connect();
+			await done;
+			await Bun.sleep(20);
+		} finally {
+			JSON.parse = original;
+		}
+		expect(seen).toEqual([]);
+		expect(shard().session?.sequence).toBe(dispatches.length);
+		await client.destroy();
+	});
+
+	test('starts parsing an event once something listens to it', async () => {
+		const client = connect();
+		const typing = new Promise((resolve) => client.on('TYPING_START', resolve));
+		await client.connect();
+		expect(await typing).toMatchObject({ user_id: '2' });
 		await client.destroy();
 	});
 });
