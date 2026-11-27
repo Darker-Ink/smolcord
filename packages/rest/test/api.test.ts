@@ -1,20 +1,16 @@
 import { expect, test } from 'bun:test';
-import { API } from '../src/index.ts';
-import type { REST } from '../src/index.ts';
+import { API, REST } from '../src/index.ts';
 
 test('every route helper builds a clean path', () => {
 	const calls: { method: string; path: string; options: { auth?: boolean } }[] = [];
-	const rest = new Proxy(
-		{},
-		{
-			get:
-				(_target, method: string) =>
-				(path: string, options: { auth?: boolean } = {}) => {
-					calls.push({ method, path, options });
-					return Promise.resolve();
-				},
-		},
-	) as unknown as REST;
+	const rest = new Proxy(Object.create(REST.prototype) as object, {
+		get:
+			(_target, method: string) =>
+			(path: string, options: { auth?: boolean } = {}) => {
+				calls.push({ method, path, options });
+				return Promise.resolve();
+			},
+	}) as unknown as REST;
 	const api = new API(rest);
 
 	for (const [name, resource] of Object.entries(api)) {

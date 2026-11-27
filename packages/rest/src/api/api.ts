@@ -1,4 +1,5 @@
-import type { REST } from '../core/rest.ts';
+import { REST } from '../core/rest.ts';
+import type { RESTOptions } from '../core/rest.ts';
 import { ApplicationsAPI } from './applications.ts';
 import { AuditLogsAPI } from './audit-logs.ts';
 import { AutoModerationAPI } from './auto-moderation.ts';
@@ -54,7 +55,9 @@ export class API {
 	readonly voice: VoiceAPI;
 	readonly webhooks: WebhooksAPI;
 
-	constructor(rest: REST) {
+	/** Pass a REST instance to share its rate limits, or options to create one. */
+	constructor(rest: REST | RESTOptions) {
+		rest = rest instanceof REST ? rest : new REST(rest);
 		this.rest = rest;
 		this.applications = new ApplicationsAPI(rest);
 		this.auditLogs = new AuditLogsAPI(rest);

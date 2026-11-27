@@ -14,6 +14,51 @@
 			"bun": "./src/index.ts",
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./builders": {
+			"bun": "./src/entries/builders.ts",
+			"types": "./dist/entries/builders.d.ts",
+			"default": "./dist/entries/builders.js"
+		},
+		"./cache": {
+			"bun": "./src/entries/cache.ts",
+			"types": "./dist/entries/cache.d.ts",
+			"default": "./dist/entries/cache.js"
+		},
+		"./constants": {
+			"bun": "./src/entries/constants.ts",
+			"types": "./dist/entries/constants.d.ts",
+			"default": "./dist/entries/constants.js"
+		},
+		"./etf": {
+			"bun": "./src/entries/etf.ts",
+			"types": "./dist/entries/etf.d.ts",
+			"default": "./dist/entries/etf.js"
+		},
+		"./gateway": {
+			"bun": "./src/entries/gateway.ts",
+			"types": "./dist/entries/gateway.d.ts",
+			"default": "./dist/entries/gateway.js"
+		},
+		"./rest": {
+			"bun": "./src/entries/rest.ts",
+			"types": "./dist/entries/rest.d.ts",
+			"default": "./dist/entries/rest.js"
+		},
+		"./runtime": {
+			"bun": "./src/entries/runtime.ts",
+			"types": "./dist/entries/runtime.d.ts",
+			"default": "./dist/entries/runtime.js"
+		},
+		"./types": {
+			"bun": "./src/entries/types.ts",
+			"types": "./dist/entries/types.d.ts",
+			"default": "./dist/entries/types.js"
+		},
+		"./util": {
+			"bun": "./src/entries/util.ts",
+			"types": "./dist/entries/util.d.ts",
+			"default": "./dist/entries/util.js"
 		}
 	},
 	"files": [
