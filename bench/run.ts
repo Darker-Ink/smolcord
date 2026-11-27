@@ -20,12 +20,6 @@ const LIBRARIES: Library[] = [
 	{ name: 'smolcord (node)', file: 'smolcord-client', runtime: 'node' },
 	{ name: 'smolcord emit-first (node)', file: 'smolcord-client', runtime: 'node', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (node)', file: 'smolcord-shard', runtime: 'node' },
-	{
-		name: 'smolcord bigger young gen (node)',
-		file: 'smolcord-client',
-		runtime: 'node',
-		args: ['--max-semi-space-size=64'],
-	},
 	{ name: 'smolcord ignoring messages (node)', file: 'smolcord-skip', runtime: 'node' },
 	{ name: 'smolcord (bun)', file: 'smolcord-client', runtime: 'bun' },
 	{ name: 'smolcord ignoring messages (bun)', file: 'smolcord-skip', runtime: 'bun' },
