@@ -1,5 +1,5 @@
 import { Cache } from '@smolcord/cache';
-import type { CachedGuild, CacheOptions, Result } from '@smolcord/cache';
+import type { CachedGuild, CacheOptions, Result, ScopedStore } from '@smolcord/cache';
 import { ShardManager } from '@smolcord/gateway';
 import type {
 	DispatchEvents,
@@ -85,6 +85,8 @@ export interface ClientOptions<Async extends boolean = false> extends Omit<
 	rest?: REST | Omit<RESTOptions, 'token'>;
 	/** `false` disables caching. */
 	cache?: Cache<Async> | CacheOptions<Async> | false;
+	/** Events that are always dropped before being parsed, whatever listens to them. */
+	disabledEvents?: readonly string[];
 	/** How long to wait for the next initial GUILD_CREATE before giving up on the rest. @default 15_000 */
 	guildsReadyTimeout?: number;
 }
@@ -92,6 +94,7 @@ export interface ClientOptions<Async extends boolean = false> extends Omit<
 export class Client<Async extends boolean = false> extends Emitter<ClientEvents<Async>> {
 	#guildsReadyTimeout: number;
 	#emitFirst: boolean;
+	#disabled: Set<string>;
 	#pendingGuilds = new Map<Shard, { ids: Set<string>; timer: ReturnType<typeof setTimeout> | null }>();
 	#guildsReadyShards = new Set<Shard>();
 
@@ -102,7 +105,15 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 
 	constructor(options: ClientOptions<Async>) {
 		super();
-		const { rest, cache, guildsReadyTimeout = 15_000, order = 'cache-first', ...gateway } = options;
+		const {
+			rest,
+			cache,
+			guildsReadyTimeout = 15_000,
+			order = 'cache-first',
+			disabledEvents = [],
+			...gateway
+		} = options;
+		this.#disabled = new Set(disabledEvents);
 		this.#emitFirst = order === 'emit-first';
 		this.#guildsReadyTimeout = guildsReadyTimeout;
 		this.rest =
@@ -142,6 +153,35 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 	async connect(): Promise<void> {
 		await this.gateway.connect();
 		this.emit('ready');
+	}
+
+	/**
+	 * Returns the cached member or fetches and caches it, so members can be cached only while they're needed.
+	 */
+	async fetchMember(guildId: string, userId: string, force = false): Promise<Loose<APIGuildMember>> {
+		const members = this.cache?.members as ScopedStore<Loose<APIGuildMember>, boolean> | null | undefined;
+		if (!force) {
+			const cached = await members?.get(guildId, userId);
+			if (cached) return cached;
+		}
+		const member = await this.api.guilds.getMember(guildId, userId);
+		await members?.set(guildId, userId, member);
+		return member;
+	}
+
+	/**
+	 * Returns the cached roles of a guild or fetches and caches them. With a ttl some may have expired, pass `force`
+	 * when you need every role.
+	 */
+	async fetchRoles(guildId: string, force = false): Promise<Loose<APIRole>[]> {
+		const roles = this.cache?.roles as ScopedStore<Loose<APIRole>, boolean> | null | undefined;
+		if (!force) {
+			const cached = await roles?.list(guildId);
+			if (cached?.length) return cached;
+		}
+		const fetched = await this.api.guilds.getRoles(guildId);
+		if (roles) await Promise.all(fetched.map((role) => roles.set(guildId, role.id, role)));
+		return fetched;
 	}
 
 	requestGuildMembers(options: RequestGuildMembersOptions, timeout?: number): Promise<GuildMembersResult> {
@@ -196,6 +236,7 @@ export class Client<Async extends boolean = false> extends Emitter<ClientEvents<
 
 	/** Events nothing listens to or caches are dropped by the shard before being parsed. */
 	#wants(event: string): boolean {
+		if (this.#disabled.has(event)) return false;
 		return (
 			event === 'GUILD_CREATE' ||
 			this.listenerCount(event as keyof ClientEvents<Async>) > 0 ||
