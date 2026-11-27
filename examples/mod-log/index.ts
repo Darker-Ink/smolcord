@@ -13,7 +13,7 @@ const client = new Client({
 		GatewayIntents.GUILD_MESSAGES |
 		GatewayIntents.MESSAGE_CONTENT,
 	// Messages aren't cached by default, keep the last 200 per channel so deletes and edits can show what changed.
-	cache: { messages: true, messageStore: { limit: 200 } },
+	cache: { messages: { limit: 200 } },
 });
 
 const log = (embed: EmbedBuilder) =>

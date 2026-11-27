@@ -37,7 +37,7 @@ const createGuild = (cache: Cache<boolean>, data: Loose<GatewayGuildCreateDispat
 		for (const thread of threads) push(cache.channels.set(id, thread.id, thread));
 	}
 	if (cache.roles) for (const role of roles) push(cache.roles.set(id, role.id, role));
-	for (const member of members) push(setMember(cache, id, member));
+	if (cache.members || cache.users) for (const member of members) push(setMember(cache, id, member));
 	if (cache.emojis) for (const emoji of emojis) if (emoji.id) push(cache.emojis.set(id, emoji.id, emoji));
 	if (cache.stickers) for (const sticker of stickers ?? []) push(cache.stickers.set(id, sticker.id, sticker));
 	if (cache.voiceStates) for (const state of voice_states) push(cache.voiceStates.set(id, state.user_id, state));

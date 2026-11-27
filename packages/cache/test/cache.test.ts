@@ -22,9 +22,17 @@ const guildCreate = {
 	soundboard_sounds: [{ sound_id: 'snd1', name: 'boom', guild_id: 'g1' }],
 };
 
+const everything = {
+	users: true,
+	members: true,
+	emojis: true,
+	stageInstances: true,
+	soundboardSounds: true,
+} as const;
+
 describe('memory cache', () => {
 	test('splits guild create into stores', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		expect(cache.guilds!.get('g1')).toEqual({ id: 'g1', name: 'guild', unavailable: false } as never);
 		expect(cache.channels!.list('g1').map((c) => c.id)).toEqual(['c1', 't1']);
@@ -37,7 +45,7 @@ describe('memory cache', () => {
 	});
 
 	test('update events return the previous value', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		const old = cache.handle({ t: 'GUILD_ROLE_UPDATE', d: { guild_id: 'g1', role: role('r1', 'renamed') } });
 		expect(old).toMatchObject({ name: 'admin' });
@@ -49,7 +57,7 @@ describe('memory cache', () => {
 	});
 
 	test('member update merges and keeps the old object intact', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		const old = cache.handle({ t: 'GUILD_MEMBER_UPDATE', d: { guild_id: 'g1', user: user('u1'), roles: [] } });
 		expect(old).toMatchObject({ roles: ['r1'], nick: null });
@@ -57,7 +65,7 @@ describe('memory cache', () => {
 	});
 
 	test('guild delete clears every scope', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		expect(cache.handle({ t: 'GUILD_DELETE', d: { id: 'g1' } })).toMatchObject({ name: 'guild' });
 		expect(cache.guilds!.get('g1')).toBeUndefined();
@@ -66,7 +74,7 @@ describe('memory cache', () => {
 	});
 
 	test('outages mark the guild unavailable', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		cache.handle({ t: 'GUILD_DELETE', d: { id: 'g1', unavailable: true } });
 		expect(cache.guilds!.get('g1')?.unavailable).toBe(true);
@@ -74,7 +82,7 @@ describe('memory cache', () => {
 	});
 
 	test('resources can be turned off and messages are limited', () => {
-		const cache = new Cache({ members: false, messages: true, messageStore: { limit: 2 } });
+		const cache = new Cache({ members: false, messages: { limit: 2 } });
 		cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		expect(cache.members).toBeNull();
 		for (const id of ['m1', 'm2', 'm3'])
@@ -83,7 +91,7 @@ describe('memory cache', () => {
 	});
 
 	test('handlers can be added for new events', () => {
-		const cache = new Cache();
+		const cache = new Cache(everything);
 		const seen: unknown[] = [];
 		cache.handlers.SOME_NEW_EVENT = (_cache, data) => seen.push(data);
 		cache.handle({ t: 'SOME_NEW_EVENT', d: { a: 1 } });
@@ -111,7 +119,7 @@ describe('async stores', () => {
 	};
 
 	test('handlers resolve with the previous value', async () => {
-		const cache = new Cache<true>({ roles: asyncScoped() });
+		const cache = new Cache<true>({ ...everything, roles: asyncScoped() });
 		await cache.handle({ t: 'GUILD_CREATE', d: guildCreate });
 		const old = await cache.handle({ t: 'GUILD_ROLE_UPDATE', d: { guild_id: 'g1', role: role('r1', 'renamed') } });
 		expect(old).toMatchObject({ name: 'admin' });
