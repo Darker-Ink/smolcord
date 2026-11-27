@@ -21,6 +21,8 @@ const LIBRARIES: Library[] = [
 	{ name: 'smolcord emit-first (node)', file: 'smolcord-client', runtime: 'node', env: { ORDER: 'emit-first' } },
 	{ name: 'smolcord shard (node)', file: 'smolcord-shard', runtime: 'node' },
 	{ name: 'smolcord ignoring messages (node)', file: 'smolcord-skip', runtime: 'node' },
+	{ name: 'smolcord full cache (node)', file: 'smolcord-client', runtime: 'node', env: { CACHE: 'full' } },
+	{ name: 'smolcord minimal (node)', file: 'smolcord-client', runtime: 'node', env: { CACHE: 'minimal' } },
 	{
 		name: 'smolcord no cache (node)',
 		file: 'smolcord-client',
@@ -56,6 +58,7 @@ const scenarios = (process.argv[2]?.split(',') ?? ['guilds', 'messages']) as (ke
 const only = process.argv[3]?.split(',');
 const libraries = only ? LIBRARIES.filter((lib) => only.includes(lib.file)) : LIBRARIES;
 const output = process.env.OUTPUT ?? 'results.md';
+const measure = (process.env.MEASURE ?? 'rate') as 'rate' | 'heap';
 const configs = process.env.CONFIGS
 	? CONFIGS.filter((config) => process.env.CONFIGS!.split(',').includes(config.label))
 	: CONFIGS;
@@ -112,7 +115,14 @@ for (const scenario of scenarios) {
 				const [command, args] =
 					lib.runtime === 'bun'
 						? ['bun', [`libs/${lib.file}.ts`]]
-						: [NODE, [...(lib.args ?? []), `libs/${lib.file}.ts`]];
+						: [
+								NODE,
+								[
+									...(measure === 'heap' ? ['--expose-gc'] : []),
+									...(lib.args ?? []),
+									`libs/${lib.file}.ts`,
+								],
+							];
 				const output = await exec(
 					command,
 					args as string[],
@@ -127,13 +137,13 @@ for (const scenario of scenarios) {
 					70_000,
 				);
 				const line = output.trim().split('\n').at(-1) ?? '';
-				let result: { rate?: number; error?: string } = {};
+				let result: { rate?: number; heap?: number; error?: string } = {};
 				try {
 					result = JSON.parse(line) as typeof result;
 				} catch {
 					result = { error: 'crashed' };
 				}
-				if (result.rate) rates.push(result.rate);
+				if (result.rate) rates.push(result[measure] ?? 0);
 				else {
 					note = result.error === 'unsupported' ? 'n/a' : (result.error ?? 'failed');
 					break;

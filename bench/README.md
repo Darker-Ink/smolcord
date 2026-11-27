@@ -39,6 +39,25 @@ table is the cache. Median of 5 runs, the machine varies by about 10% between ru
 | messages json      | 189,347      | 189,468            | 193,936        | 170,438                |
 | messages json+zlib | 212,762      | 204,880            | 228,059        | 210,161                |
 
+## Memory
+
+Heap still alive after 3000 guilds (json+zlib) and a full garbage collection, with guilds per second from a separate run.
+smolcord caches guilds, channels and roles by default, `minimal` also keeps only the fields an anti-nuke bot checks
+(`fields` on each resource), `full` caches everything.
+
+|                            | heap   | guilds/s |
+| -------------------------- | ------ | -------- |
+| discord.js                 | 530 MB | 1,013    |
+| eris                       | 375 MB | 1,378    |
+| smolcord full cache (node) | 342 MB | 2,356    |
+| smolcord default (node)    | 132 MB | 3,591    |
+| smolcord default (bun)     | 100 MB | 4,336    |
+| smolcord minimal (node)    | 84 MB  | 3,335    |
+| smolcord no cache (node)   | 14 MB  | 4,723    |
+| tiny-discord               | 10 MB  | 4,903    |
+
+Run it with `MEASURE=heap`. Stores can also expire entries with `ttl`, so what isn't used stops taking memory.
+
 ## Dropping events nobody wants
 
 Discord always starts a dispatch with `{"t":"NAME","s":1,"op":0,`, so with JSON the client reads the event name and sequence

@@ -21,8 +21,17 @@ export const tick = (): void => {
 	if (seen === 0) started = performance.now();
 	if (++seen < config.count) return;
 	const seconds = (performance.now() - started) / 1000;
-	console.log(JSON.stringify({ rate: Math.round((config.count - 1) / seconds), memory: process.memoryUsage().rss }));
-	process.exit(0);
+	const rate = Math.round((config.count - 1) / seconds);
+	// Heap still alive after a full collection, what the library keeps around.
+	setTimeout(() => {
+		const bun = (globalThis as { Bun?: { gc(force: boolean): void } }).Bun;
+		const gc = (globalThis as { gc?: () => void }).gc;
+		if (bun) bun.gc(true);
+		else gc?.();
+		const heap = Math.round(process.memoryUsage().heapUsed / 1024 / 1024);
+		console.log(JSON.stringify({ rate, heap }));
+		process.exit(0);
+	}, 100);
 };
 
 setTimeout(
