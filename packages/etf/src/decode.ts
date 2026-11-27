@@ -1,6 +1,23 @@
 import { Tags } from './tags.ts';
 
-const textDecoder = new TextDecoder();
+interface CachedKey {
+	bytes: Uint8Array;
+	value: string;
+}
+
+/**
+ * Map keys repeat in every payload, reusing their strings skips most allocations. Hits are compared byte for byte.
+ */
+const keyCache = new Map<number, CachedKey>();
+const KEY_CACHE_LIMIT = 4096;
+const KEY_MAX_LENGTH = 32;
+
+interface FastBuffer extends Buffer {
+	utf8Slice?(start: number, end: number): string;
+}
+
+/** Undocumented but present on Node and Bun buffers, it skips the argument checks `toString` does. */
+const hasUtf8Slice = typeof (Buffer.prototype as FastBuffer).utf8Slice === 'function';
 
 /**
  * Converts an unsigned 64 bit integer split into two 32 bit halves into a decimal string without BigInt.
@@ -33,19 +50,37 @@ export const decode = (data: Uint8Array): unknown => {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
 	let offset = 0;
 
+	// Buffer's native slices are much faster than TextDecoder for the many short strings in a payload.
+	const buffer: FastBuffer = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+	const utf8 = (start: number, end: number): string =>
+		hasUtf8Slice ? buffer.utf8Slice!(start, end) : buffer.toString('utf8', start, end);
+
 	const string = (length: number): string => {
 		const start = offset;
-		const end = (offset += length);
-		if (length < 32) {
-			let result = '';
-			for (let i = start; i < end; i++) {
-				const byte = data[i]!;
-				if (byte > 0x7f) return textDecoder.decode(data.subarray(start, end));
-				result += String.fromCharCode(byte);
-			}
-			return result;
+		offset += length;
+		return utf8(start, offset);
+	};
+
+	const key = (): unknown => {
+		const tag = data[offset]!;
+		if (tag !== Tags.BINARY && tag !== Tags.ATOM) return term();
+		const length = tag === Tags.BINARY ? view.getUint32(offset + 1) : view.getUint16(offset + 1);
+		const start = offset + (tag === Tags.BINARY ? 5 : 3);
+		if (length > KEY_MAX_LENGTH) return term();
+
+		const end = start + length;
+		let hash = length;
+		for (let i = start; i < end; i++) hash = (Math.imul(hash, 31) + data[i]!) | 0;
+		const cached = keyCache.get(hash);
+		offset = end;
+		if (cached?.bytes.length === length) {
+			let i = 0;
+			while (i < length && cached.bytes[i] === data[start + i]) i++;
+			if (i === length) return cached.value;
 		}
-		return textDecoder.decode(data.subarray(start, end));
+		const value = utf8(start, end);
+		if (keyCache.size < KEY_CACHE_LIMIT) keyCache.set(hash, { bytes: data.slice(start, end), value });
+		return value;
 	};
 
 	const big = (length: number): number | string => {
@@ -109,8 +144,8 @@ export const decode = (data: Uint8Array): unknown => {
 				offset += 4;
 				const object: Record<string, unknown> = {};
 				for (let i = 0; i < arity; i++) {
-					const key = term();
-					object[key as string] = term();
+					const name = key() as string;
+					object[name] = term();
 				}
 				return object;
 			}

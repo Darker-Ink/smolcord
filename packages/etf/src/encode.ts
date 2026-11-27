@@ -1,10 +1,11 @@
 import { Tags } from './tags.ts';
 
 const textEncoder = new TextEncoder();
+/** Atoms are sent as ATOM_EXT like Discord does, every ETF decoder supports it. */
 const atoms = {
-	nil: new Uint8Array([Tags.SMALL_ATOM_UTF8, 3, 110, 105, 108]),
-	true: new Uint8Array([Tags.SMALL_ATOM_UTF8, 4, 116, 114, 117, 101]),
-	false: new Uint8Array([Tags.SMALL_ATOM_UTF8, 5, 102, 97, 108, 115, 101]),
+	nil: new Uint8Array([Tags.ATOM, 0, 3, 110, 105, 108]),
+	true: new Uint8Array([Tags.ATOM, 0, 4, 116, 114, 117, 101]),
+	false: new Uint8Array([Tags.ATOM, 0, 5, 102, 97, 108, 115, 101]),
 };
 
 let buffer = new Uint8Array(4096);
