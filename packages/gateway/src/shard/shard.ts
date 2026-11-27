@@ -1,7 +1,7 @@
 import { APIVersion, GatewayCloseCodes, GatewayOpcodes } from '@smolcord/constants';
 import { decode, encode } from '@smolcord/etf';
 import { detectRuntime, Emitter } from '@smolcord/runtime';
-import type { Compression, Decompressor, Loose, Runtime } from '@smolcord/runtime';
+import type { Compression, Decompressor, GatewaySocket, Loose, Runtime } from '@smolcord/runtime';
 import type {
 	APISoundboardSound,
 	GatewayChannelInfoDispatchData,
@@ -32,8 +32,10 @@ export interface ShardOptions {
 	total: number;
 	token: string;
 	intents: number;
-	/** @default 'wss://gateway.discord.gg' */
+	/** Any server speaking Discord's gateway protocol works, `ws://` included. @default 'wss://gateway.discord.gg' */
 	url?: string;
+	/** @default 10 */
+	version?: number;
 	/** @default 'json' */
 	encoding?: Encoding;
 	/** Defaults to the best compression the runtime supports. `null` disables it. */
@@ -106,7 +108,7 @@ export class Shard extends Emitter<ShardEvents> {
 	#options: ShardOptions;
 	#limiter: IdentifyLimiter;
 	#status: ShardStatus = 'idle';
-	#ws: WebSocket | null = null;
+	#ws: GatewaySocket | null = null;
 	#decompressor: Decompressor | null = null;
 
 	#sessionId: string | null = null;
@@ -226,7 +228,7 @@ export class Shard extends Emitter<ShardEvents> {
 	#open(): void {
 		this.#setStatus('connecting');
 		const url = new URL(this.#resumeUrl ?? this.#options.url ?? 'wss://gateway.discord.gg');
-		url.searchParams.set('v', String(APIVersion));
+		url.searchParams.set('v', String(this.#options.version ?? APIVersion));
 		url.searchParams.set('encoding', this.encoding);
 		if (this.compression) {
 			url.searchParams.set('compress', this.compression);
@@ -234,35 +236,34 @@ export class Shard extends Emitter<ShardEvents> {
 		}
 		this.#debug(`Connecting to ${url.href}`);
 
-		const ws = new this.runtime.WebSocket(url.href);
-		ws.binaryType = 'arraybuffer';
-		ws.onmessage = (event: MessageEvent<string | ArrayBuffer>) => {
-			this.#onMessage(event.data);
-		};
-		ws.onclose = (event) => {
-			this.#onClose(event.code, event.reason);
-		};
-		ws.onerror = () => {
-			this.#debug('WebSocket error');
-		};
-		this.#ws = ws;
+		this.#ws = this.runtime.connect(url.href, {
+			message: (data) => {
+				this.#onMessage(data);
+			},
+			close: (code, reason) => {
+				this.#onClose(code, reason);
+			},
+			error: (error) => {
+				this.#debug(`Socket error: ${String(error)}`);
+			},
+		});
 		this.#helloTimer = setTimeout(() => {
 			this.#debug('Did not receive hello in time, reconnecting');
 			this.#reconnect();
 		}, HELLO_TIMEOUT);
 	}
 
-	#onMessage(data: string | ArrayBuffer): void {
+	#onMessage(data: string | Uint8Array): void {
 		let payload: ReceivePayload;
 		try {
 			if (this.#decompressor) {
-				const message = this.#decompressor.push(new Uint8Array(data as ArrayBuffer));
+				const message = this.#decompressor.push(data as Uint8Array);
 				if (message === null) return;
 				payload = (
 					this.encoding === 'json' ? JSON.parse(textDecoder.decode(message)) : decode(message)
 				) as ReceivePayload;
 			} else if (typeof data === 'string') payload = JSON.parse(data) as ReceivePayload;
-			else payload = decode(new Uint8Array(data)) as ReceivePayload;
+			else payload = decode(data) as ReceivePayload;
 		} catch (error) {
 			this.emit('error', error, this);
 			this.#reconnect();
@@ -339,7 +340,7 @@ export class Shard extends Emitter<ShardEvents> {
 		} finally {
 			this.#abort = null;
 		}
-		if (ws !== this.#ws || ws?.readyState !== 1) return;
+		if (ws !== this.#ws || !ws?.open) return;
 
 		const { identify } = this.#options;
 		this.#debug('Identifying');
@@ -395,7 +396,7 @@ export class Shard extends Emitter<ShardEvents> {
 
 	#write(payload: SendPayload): void {
 		const ws = this.#ws;
-		if (ws?.readyState !== 1) return;
+		if (!ws?.open) return;
 		this.#takeSend(0);
 		ws.send(this.encoding === 'json' ? JSON.stringify(payload) : encode(payload));
 	}
@@ -423,7 +424,7 @@ export class Shard extends Emitter<ShardEvents> {
 	}
 
 	#flush(): void {
-		if (this.#ws?.readyState !== 1 || this.#status !== 'ready') return;
+		if (!this.#ws?.open || this.#status !== 'ready') return;
 		while (this.#sendQueue.length > 0 && this.#takeSend(SEND_RESERVED)) this.#write(this.#sendQueue.shift()!);
 		if (this.#sendQueue.length > 0) this.#scheduleFlush();
 	}
@@ -476,9 +477,7 @@ export class Shard extends Emitter<ShardEvents> {
 	#teardown(code: number): void {
 		const ws = this.#ws;
 		this.#cleanup();
-		if (!ws) return;
-		ws.onmessage = ws.onclose = ws.onerror = null;
-		if (ws.readyState === 0 || ws.readyState === 1) ws.close(code);
+		ws?.close(code);
 	}
 
 	#cleanup(): void {
