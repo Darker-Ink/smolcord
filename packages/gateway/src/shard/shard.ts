@@ -54,6 +54,8 @@ export interface ShardOptions {
 	 * Only works for JSON, READY and RESUMED are always parsed.
 	 */
 	filter?: (event: string) => boolean;
+	/** Events always dropped before being parsed, like tiny-discord's option of the same name. Only works for JSON. */
+	disabledEvents?: readonly string[];
 }
 
 export interface ShardEvents {
@@ -115,6 +117,7 @@ export class Shard extends Emitter<ShardEvents> {
 
 	#options: ShardOptions;
 	#limiter: IdentifyLimiter;
+	#filter: ((event: string) => boolean) | null;
 	#status: ShardStatus = 'idle';
 	#ws: GatewaySocket | null = null;
 	#decompressor: Decompressor | null = null;
@@ -150,6 +153,11 @@ export class Shard extends Emitter<ShardEvents> {
 			options.compression === undefined ? (this.runtime.compression[0] ?? null) : options.compression;
 		this.#options = options;
 		this.#limiter = options.identifyLimiter ?? new LocalIdentifyLimiter();
+		if (options.disabledEvents?.length) {
+			const disabled = new Set(options.disabledEvents);
+			const filter = options.filter;
+			this.#filter = filter ? (event) => !disabled.has(event) && filter(event) : (event) => !disabled.has(event);
+		} else this.#filter = options.filter ?? null;
 		if (options.session) {
 			this.#sessionId = options.session.id;
 			this.#sequence = options.session.sequence;
@@ -263,7 +271,7 @@ export class Shard extends Emitter<ShardEvents> {
 
 	#onMessage(data: string | Uint8Array): void {
 		let payload: ReceivePayload;
-		const filter = this.#options.filter;
+		const filter = this.#filter;
 		try {
 			if (this.#decompressor) {
 				const message = this.#decompressor.push(data as Uint8Array);
